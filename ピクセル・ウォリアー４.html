@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PIXEL WARRIOR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#ffe066;--red:#ff4455;--blue:#44aaff;--green:#44ff88;
+  --purple:#cc44ff;--orange:#ff8800;--dark:#0d0d16;--panel:#13131f;--border:#2a2a44;
+}
+body{background:var(--dark);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;min-height:100vh;font-family:'Press Start 2P',monospace;
+  overflow:hidden;user-select:none;}
+#wrap{width:480px;max-width:100vw;display:flex;flex-direction:column;}
+
+/* ── SCREENS ── */
+#homeScreen, #battleScreen { display:none; flex-direction:column; }
+#homeScreen.active, #battleScreen.active { display:flex; }
+
+/* ── HOME SCREEN ── */
+#homeTitle{text-align:center;padding:8px 0 4px;color:var(--gold);font-size:13px;
+  text-shadow:2px 2px #a06000,0 0 18px #ffe06666;letter-spacing:2px;}
+#homeHud{display:flex;justify-content:space-between;align-items:center;
+  padding:5px 10px;background:var(--panel);border:2px solid var(--border);font-size:7px;}
+#homeCoin{color:var(--gold);}
+#homeStats{color:#aaa;font-size:6px;text-align:right;line-height:1.8;}
+
+/* ── HOME SHOP ── */
+#shopArea{background:var(--panel);border:2px solid var(--border);border-top:none;padding:6px;}
+#shopAreaTitle{color:var(--gold);font-size:8px;margin-bottom:6px;text-align:center;}
+#shopItems{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.shopItemCard{background:#0a0a18;border:2px solid #333;padding:5px 3px;text-align:center;
+  cursor:pointer;transition:all .08s;}
+.shopItemCard:active{filter:brightness(1.5);transform:translate(1px,1px);}
+.shopItemCard.cantAfford{opacity:.4;pointer-events:none;}
+.shopItemIcon{font-size:14px;line-height:1.4;}
+.shopItemName{color:var(--gold);font-size:5px;margin:2px 0;}
+.shopItemDesc{color:#888;font-size:5px;line-height:1.5;}
+.shopItemPrice{color:#ffcc44;font-size:6px;margin-top:3px;}
+
+/* ── HOME EQUIP & INVENTORY ── */
+#homeEquipBar{display:flex;gap:3px;padding:4px 5px;background:var(--panel);
+  border:2px solid var(--border);border-top:none;font-size:6px;}
+.hEquipSlot{flex:1;background:#0a0a18;border:1px solid #333;padding:3px 4px;text-align:center;line-height:1.6;}
+.hEquipSlot .slotLabel{color:#666;}
+.hEquipSlot .slotName{color:var(--gold);}
+#homeInvBar{padding:4px 5px;background:var(--panel);border:2px solid var(--border);border-top:none;font-size:6px;}
+#homeInvLabel{color:#666;margin-bottom:3px;}
+#homeInvList{display:flex;gap:3px;flex-wrap:wrap;}
+.homeInvBadge{background:#0a0a18;border:1px solid #444;padding:2px 5px;color:#99ffcc;font-size:5px;}
+
+/* START BUTTON */
+#startBattleBtn{font-family:'Press Start 2P',monospace;font-size:10px;padding:10px;
+  border:2px solid var(--gold);background:#1a1a00;color:var(--gold);cursor:pointer;
+  margin:6px 5px 0;text-align:center;}
+#startBattleBtn:active{filter:brightness(1.4);transform:translate(1px,1px);}
+#homeMsg{padding:4px 8px;background:var(--panel);border:2px solid var(--border);
+  border-top:none;font-size:7px;color:#aaa;min-height:24px;line-height:1.7;}
+
+/* ── HOME HP/MP BARS ── */
+#homeStatBars{padding:5px 8px;background:var(--panel);border:2px solid var(--border);border-top:none;}
+.homeBarRow{display:flex;align-items:center;gap:5px;font-size:6px;margin-bottom:3px;}
+.homeBarRow:last-child{margin-bottom:0;}
+.homeBarLabel{width:20px;text-align:right;}
+.homeBar{flex:1;height:8px;background:#1a1a2a;border:2px solid #333;overflow:hidden;}
+.homeBarFill{height:100%;transition:width .3s;}
+#homeHpFill{background:var(--green);}
+#homeMpFill{background:var(--blue);}
+
+/* ── EQUIP DETAIL PANEL ── */
+#equipDetailBtn{font-family:'Press Start 2P',monospace;font-size:7px;padding:5px 8px;
+  border:2px solid var(--border);background:var(--panel);color:#aaa;cursor:pointer;
+  margin:0 5px;text-align:center;border-top:none;}
+#equipDetailBtn:active{filter:brightness(1.4);}
+#equipDetailPanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);
+  z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;}
+#equipDetailPanel.open{display:flex;}
+#equipDetailTitle{color:var(--gold);font-size:10px;text-shadow:2px 2px #a06000;}
+#equipDetailGrid{display:flex;flex-direction:column;gap:5px;width:100%;max-width:440px;}
+.equipDetailCard{background:#0a0a18;border:2px solid var(--border);padding:8px 10px;}
+.equipDetailSlot{color:#666;font-size:5px;margin-bottom:3px;}
+.equipDetailName{color:var(--gold);font-size:8px;margin-bottom:4px;}
+.equipDetailStat{color:#aaa;font-size:6px;line-height:1.9;}
+.equipDetailEmpty{color:#444;font-size:6px;}
+#equipDetailClose{font-family:'Press Start 2P',monospace;font-size:8px;padding:8px 20px;
+  border:2px solid #666;background:#1a1a1a;color:#aaa;cursor:pointer;margin-top:4px;}
+
+/* ── BATTLE SCREEN ── */
+#titleBar{text-align:center;padding:6px 0 4px;color:var(--gold);font-size:14px;
+  text-shadow:2px 2px #a06000,0 0 18px #ffe06666;letter-spacing:2px;}
+#hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:5px 8px;background:var(--panel);border:2px solid var(--border);gap:4px;}
+.statCol{display:flex;flex-direction:column;gap:3px;}
+.barRow{display:flex;align-items:center;gap:4px;font-size:6px;}
+.barLabel{width:20px;text-align:right;}
+.bar{flex:1;height:9px;background:#1a1a2a;border:2px solid #333;overflow:hidden;}
+.barFill{height:100%;transition:width .3s;}
+#hpFill{background:var(--green);}
+#mpFill{background:var(--blue);}
+#expFill{background:var(--gold);}
+#eHpFill{background:var(--orange);}
+#centerHud{text-align:center;font-size:7px;line-height:1.8;color:#aaa;}
+#waveNum{color:var(--gold);font-size:9px;}
+#scoreNum{color:var(--blue);}
+#coinDisp{color:var(--gold);font-size:6px;}
+.statRight{align-items:flex-end;}
+.statusIcons{font-size:10px;min-height:14px;letter-spacing:1px;}
+#arena{position:relative;width:100%;height:200px;overflow:hidden;border:2px solid var(--border);
+  background:linear-gradient(to bottom,#08081a 0%,#0f0f28 55%,#1a1008 55%,#120d05 100%);}
+.star{position:absolute;width:2px;height:2px;background:#fff;}
+#groundLine{position:absolute;bottom:55px;left:0;right:0;height:3px;background:#3d2810;}
+.torch{position:absolute;bottom:55px;}
+.torch-pole{width:6px;height:28px;background:#6b4c2a;}
+.torch-flame{width:10px;height:12px;margin-left:-2px;animation:flicker .3s infinite alternate;}
+@keyframes flicker{0%{background:#ff6600;height:12px;margin-top:-2px;}100%{background:#ffcc00;height:14px;margin-top:-4px;}}
+#moon{position:absolute;top:10px;right:55px;width:22px;height:22px;background:#fffbe0;}
+#moonShadow{position:absolute;top:4px;left:6px;width:10px;height:10px;background:#08081a;}
+#enemyNameTag{position:absolute;top:8px;right:28px;
+  background:rgba(0,0,0,.75);padding:3px 6px;font-size:6px;color:#ffcc88;border:1px solid #554400;}
+.floatTxt{position:absolute;font-size:10px;font-family:'Press Start 2P',monospace;
+  pointer-events:none;animation:floatUp .9s ease-out forwards;text-shadow:1px 1px #000;z-index:10;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-50px);}}
+@keyframes playerBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+@keyframes enemyBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+#playerSprite{position:absolute;bottom:58px;left:55px;width:72px;height:96px;
+  image-rendering:pixelated;animation:playerBob 1s infinite ease-in-out;}
+#enemySprite{position:absolute;bottom:58px;right:40px;width:96px;height:96px;
+  image-rendering:pixelated;animation:enemyBob 1.2s infinite ease-in-out;}
+/* Panels inside arena */
+#skillUpPanel{display:none;position:absolute;inset:0;
+  background:rgba(0,0,0,.93);z-index:20;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+#skillUpPanel.open{display:flex;}
+#skillUpTitle{color:var(--gold);font-size:11px;text-shadow:2px 2px #a06000;}
+#skillUpSub{color:#aaa;font-size:6px;}
+#skillGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:92%;}
+.skillCard{background:#13131f;border:2px solid var(--border);padding:8px 6px;cursor:pointer;}
+.skillCard:active{border-color:var(--gold);background:#1a1a00;}
+.skillCardTitle{color:var(--gold);font-size:7px;margin-bottom:5px;}
+.skillCardDesc{color:#aaa;font-size:6px;line-height:1.8;}
+#eqShopPanel{display:none;position:absolute;inset:0;
+  background:rgba(0,0,0,.93);z-index:20;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow-y:auto;}
+#eqShopPanel.open{display:flex;}
+#eqShopTitle{color:var(--gold);font-size:10px;}
+#eqShopCurrentLabel{color:#666;font-size:6px;text-align:center;}
+#eqShopCurrent{display:flex;gap:4px;width:95%;}
+.eqShopCurrentSlot{flex:1;background:#0a0a18;border:1px solid #333;padding:4px 3px;text-align:center;}
+.eqShopCurrentSlot .csLabel{color:#555;font-size:5px;}
+.eqShopCurrentSlot .csName{color:var(--gold);font-size:5px;margin:2px 0;}
+.eqShopCurrentSlot .csStat{color:#777;font-size:4px;line-height:1.6;}
+#eqShopNewLabel{color:#aaa;font-size:6px;text-align:center;}
+#eqShopGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;width:95%;}
+.eqCard{background:#13131f;border:2px solid var(--border);padding:6px 4px;cursor:pointer;text-align:center;}
+.eqCard:active{border-color:var(--gold);background:#1a1a00;}
+.eqCard.equipped{border-color:var(--green);}
+.eqCardSlot{color:#888;font-size:5px;margin-bottom:3px;}
+.eqCardName{color:var(--gold);font-size:6px;margin-bottom:3px;}
+.eqCardStat{color:#aaa;font-size:5px;line-height:1.6;}
+#eqShopSkip{font-family:'Press Start 2P',monospace;font-size:7px;padding:6px 14px;
+  border:2px solid #666;background:#1a1a1a;color:#aaa;cursor:pointer;}
+/* overlay */
+#overlay{position:absolute;inset:0;background:rgba(0,0,0,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:30;}
+#overlay.hidden{display:none;}
+#ovTitle{color:var(--gold);font-size:15px;text-shadow:2px 2px #a06000;text-align:center;}
+#ovBody{color:#ccc;font-size:7px;text-align:center;line-height:2.3;}
+#ovBtn{font-family:'Press Start 2P',monospace;font-size:9px;padding:10px 20px;
+  border:2px solid var(--gold);background:#1a1a00;color:var(--gold);cursor:pointer;}
+/* action buttons */
+#actions{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;
+  padding:5px;background:var(--panel);border:2px solid var(--border);border-top:none;}
+.aBtn{font-family:'Press Start 2P',monospace;font-size:6px;padding:6px 2px;
+  border:2px solid #444;background:#0d0d1e;color:#ccc;cursor:pointer;
+  text-align:center;line-height:1.6;transition:all .08s;}
+.aBtn:active{transform:translate(1px,1px);filter:brightness(1.6);}
+#btnAtk{border-color:#ff4455;color:#ff9999;}
+#btnMag{border-color:#8844ff;color:#cc99ff;}
+#btnGrd{border-color:#44aaff;color:#99ccff;}
+#btnDdg{border-color:#ffaa00;color:#ffdd99;}
+#btnItm{border-color:#44ff88;color:#99ffcc;}
+#itemPanel{display:none;grid-template-columns:repeat(3,1fr);gap:3px;
+  padding:5px;background:var(--panel);border:2px solid var(--border);border-top:none;}
+#itemPanel.open{display:grid;}
+.itemBtn{font-family:'Press Start 2P',monospace;font-size:6px;padding:5px 3px;
+  border:2px solid #44ff88;background:#001a0d;color:#99ffcc;cursor:pointer;text-align:center;line-height:1.7;}
+.itemBtn:active{filter:brightness(1.6);transform:translate(1px,1px);}
+.itemBtn.empty{border-color:#333;color:#444;background:#0d0d1e;pointer-events:none;}
+#closeItems{font-family:'Press Start 2P',monospace;font-size:6px;padding:5px;
+  border:2px solid #666;background:#1a1a1a;color:#aaa;cursor:pointer;grid-column:span 3;}
+#equipBar{display:flex;gap:3px;padding:4px 5px;background:var(--panel);
+  border:2px solid var(--border);border-top:none;font-size:6px;}
+.equipSlot{flex:1;background:#0a0a18;border:1px solid #333;padding:3px 4px;text-align:center;line-height:1.6;}
+.equipSlot .slotLabel{color:#666;}
+.equipSlot .slotName{color:var(--gold);}
+#msgBar{padding:5px 8px;background:var(--panel);border:2px solid var(--border);border-top:2px solid #1a1a2a;
+  font-size:7px;color:#ccc;min-height:26px;line-height:1.7;cursor:pointer;position:relative;}
+#msgBar:active{filter:brightness(1.2);}
+#logPanel{display:none;position:absolute;bottom:100%;left:0;right:0;
+  background:#0d0d16;border:2px solid var(--border);border-bottom:none;
+  padding:5px 8px;z-index:40;max-height:120px;overflow-y:auto;}
+#logPanel.open{display:block;}
+.logEntry{font-size:6px;color:#888;padding:2px 0;border-bottom:1px solid #1a1a2a;line-height:1.6;}
+.logEntry:last-child{color:#ccc;}
+
+/* ── PET SLOT (home) ── */
+#homePetBar{padding:4px 5px;background:var(--panel);border:2px solid var(--border);border-top:none;font-size:6px;display:flex;align-items:center;gap:6px;}
+#homePetLabel{color:#666;white-space:nowrap;}
+#homePetInfo{color:var(--gold);font-size:6px;line-height:1.7;}
+/* ── PET SPRITE (battle) ── */
+#petSprite{position:absolute;bottom:58px;left:145px;width:48px;height:48px;
+  image-rendering:pixelated;z-index:5;}
+@keyframes petBounce{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}60%{transform:translateY(-6px);}}
+.petActivate{animation:petBounce .5s ease-out !important;}
+/* ── STATUS DETAIL UI ── */
+#statusBtn{font-family:'Press Start 2P',monospace;font-size:6px;padding:4px 6px;
+  border:2px solid var(--border);background:var(--panel);color:#aaa;cursor:pointer;
+  position:absolute;top:5px;left:5px;z-index:15;}
+#statusBtn:active{filter:brightness(1.4);}
+#statusPanel{display:none;position:absolute;inset:0;background:rgba(0,0,0,.93);
+  z-index:25;flex-direction:column;gap:4px;padding:8px;overflow-y:auto;}
+#statusPanel.open{display:flex;}
+#statusPanelTitle{color:var(--gold);font-size:9px;text-align:center;margin-bottom:2px;}
+.statSection{background:#0a0a18;border:1px solid var(--border);padding:5px 7px;}
+.statSectionTitle{color:var(--gold);font-size:6px;margin-bottom:3px;}
+.statRow{display:flex;justify-content:space-between;font-size:6px;padding:2px 0;
+  border-bottom:1px solid #1a1a2a;color:#aaa;line-height:1.7;}
+.statRow:last-child{border-bottom:none;}
+.statVal{color:#fff;}
+.statPos{color:var(--green);}
+.statNeg{color:var(--red);}
+#statusClose{font-family:'Press Start 2P',monospace;font-size:7px;padding:7px;
+  border:2px solid #666;background:#1a1a1a;color:#aaa;cursor:pointer;text-align:center;}
+</style>
+</head>
+<body>
+<div id="wrap">
+
+  <!-- ══════════════ HOME SCREEN ══════════════ -->
+  <div id="homeScreen">
+    <div id="homeTitle">⚔ PIXEL WARRIOR ⚔</div>
+    <div id="homeHud">
+      <div id="homeCoin">🪙 <span id="homeCoinVal">0</span></div>
+      <div id="homeStats"></div>
+    </div>
+    <div id="homeStatBars">
+      <div class="homeBarRow">
+        <span class="homeBarLabel" style="color:var(--red)">HP</span>
+        <div class="homeBar"><div class="homeBarFill" id="homeHpFill"></div></div>
+        <span id="homeHpText" style="font-size:6px;color:#aaa;white-space:nowrap"></span>
+      </div>
+      <div class="homeBarRow">
+        <span class="homeBarLabel" style="color:var(--blue)">MP</span>
+        <div class="homeBar"><div class="homeBarFill" id="homeMpFill"></div></div>
+        <span id="homeMpText" style="font-size:6px;color:#aaa;white-space:nowrap"></span>
+      </div>
+    </div>
+
+    <div id="shopArea">
+      <div id="shopAreaTitle">🏪 アイテムショップ</div>
+      <div id="shopItems"><!-- JS で生成 --></div>
+    </div>
+
+    <div id="homeEquipBar">
+      <div class="hEquipSlot"><div class="slotLabel">🪖 兜</div><div class="slotName" id="heqHead">—</div></div>
+      <div class="hEquipSlot"><div class="slotLabel">⚔ 武器</div><div class="slotName" id="heqWeapon">—</div></div>
+      <div class="hEquipSlot"><div class="slotLabel">🛡 盾</div><div class="slotName" id="heqShield">—</div></div>
+    </div>
+    <div id="equipDetailBtn" onclick="openEquipDetail()">📋 装備詳細を見る</div>
+    <div id="equipDetailPanel">
+      <div id="equipDetailTitle">📋 現在の装備</div>
+      <div id="equipDetailGrid"></div>
+      <button id="equipDetailClose" onclick="closeEquipDetail()">▶ 閉じる</button>
+    </div>
+    <div id="homeInvBar">
+      <div id="homeInvLabel">🎒 所持アイテム</div>
+      <div id="homeInvList"></div>
+    </div>
+    <div id="homePetBar">
+      <div id="homePetLabel">🥚 ペット</div>
+      <div id="homePetInfo">卵を持っている</div>
+    </div>
+
+    <div id="startBattleBtn" onclick="goToBattle()">▶ WAVE <span id="homeWaveNum">1</span> 出発！</div>
+    <div id="homeMsg">ショップでアイテムを買って準備しよう！</div>
+  </div>
+
+  <!-- ══════════════ BATTLE SCREEN ══════════════ -->
+  <div id="battleScreen">
+    <div id="titleBar">⚔ PIXEL WARRIOR ⚔</div>
+    <div id="hud">
+      <div class="statCol">
+        <div class="barRow"><span class="barLabel" style="color:var(--red)">HP</span><div class="bar"><div class="barFill" id="hpFill"></div></div></div>
+        <div class="barRow"><span class="barLabel" style="color:var(--blue)">MP</span><div class="bar"><div class="barFill" id="mpFill"></div></div></div>
+        <div class="barRow"><span class="barLabel" style="color:var(--gold)">EXP</span><div class="bar"><div class="barFill" id="expFill"></div></div></div>
+        <div class="statusIcons" id="playerStatus"></div>
+      </div>
+      <div id="centerHud">
+        <div id="waveNum">WAVE 1</div>
+        <div id="scoreNum">0 PT</div>
+        <div id="coinDisp">🪙 0</div>
+        <div id="lvDisp" style="color:var(--green);font-size:6px">LV 1</div>
+        <div id="muteBtn" onclick="toggleMute()" style="color:#666;font-size:6px;cursor:pointer;margin-top:2px">🔊 ON</div>
+      </div>
+      <div class="statCol statRight">
+        <div class="barRow"><div class="bar"><div class="barFill" id="eHpFill"></div></div><span class="barLabel" style="color:var(--orange)">HP</span></div>
+        <div class="statusIcons" id="enemyStatus" style="text-align:right"></div>
+      </div>
+    </div>
+
+    <div id="arena">
+      <div id="moon"><div id="moonShadow"></div></div>
+      <div id="groundLine"></div>
+      <div class="torch" style="left:35px"><div class="torch-flame"></div><div class="torch-pole"></div></div>
+      <div class="torch" style="right:35px"><div class="torch-flame"></div><div class="torch-pole"></div></div>
+      <div id="enemyNameTag"></div>
+      <button id="statusBtn" onclick="toggleStatusPanel()">📊</button>
+      <div id="statusPanel">
+        <div id="statusPanelTitle">📊 ステータス</div>
+        <div id="statusContent"></div>
+        <div id="statusClose" onclick="toggleStatusPanel()">▶ 閉じる</div>
+      </div>
+      <canvas id="playerSprite" width="48" height="64"></canvas>
+      <canvas id="enemySprite" width="64" height="64"></canvas>
+      <canvas id="petSprite" width="32" height="32"></canvas>
+      <div id="skillUpPanel">
+        <div id="skillUpTitle">⬆ LEVEL UP!</div>
+        <div id="skillUpSub">スキルを1つ選んでください</div>
+        <div id="skillGrid"></div>
+      </div>
+      <div id="eqShopPanel">
+        <div id="eqShopTitle">🏪 EQUIPMENT SHOP</div>
+        <div id="eqShopCurrentLabel">── 現在の装備 ──</div>
+        <div id="eqShopCurrent"></div>
+        <div id="eqShopNewLabel">── 新しい装備を選ぼう ──</div>
+        <div id="eqShopGrid"></div>
+        <button id="eqShopSkip" onclick="closeEqShop()">▶ スキップ</button>
+      </div>
+      <div id="overlay" class="hidden">
+        <div id="ovTitle">PIXEL WARRIOR</div>
+        <div id="ovBody">⚔ ATTACK / ✨ MAGIC / 🛡 GUARD<br>💨 DODGE / 🎒 ITEM<br><br>ホーム画面でコインを使って<br>アイテムをショップで買おう！<br>WAVEクリアで装備ショップが開く！</div>
+        <button id="ovBtn" onclick="startGame()">▶ START</button>
+      </div>
+    </div>
+
+    <div id="actions">
+      <div class="aBtn" id="btnAtk" onclick="doAction('atk')">⚔<br>ATTACK</div>
+      <div class="aBtn" id="btnMag" onclick="doAction('mag')">✨<br>MAGIC</div>
+      <div class="aBtn" id="btnGrd" onclick="doAction('grd')">🛡<br>GUARD</div>
+      <div class="aBtn" id="btnDdg" onclick="doAction('ddg')">💨<br>DODGE</div>
+      <div class="aBtn" id="btnItm" onclick="toggleItems()">🎒<br>ITEM</div>
+    </div>
+    <div id="itemPanel">
+      <div id="closeItems" onclick="toggleItems()">▲ 閉じる</div>
+    </div>
+    <div id="equipBar">
+      <div class="equipSlot"><div class="slotLabel">兜</div><div class="slotName" id="eqHead">—</div></div>
+      <div class="equipSlot"><div class="slotLabel">武器</div><div class="slotName" id="eqWeapon">—</div></div>
+      <div class="equipSlot"><div class="slotLabel">盾</div><div class="slotName" id="eqShield">—</div></div>
+    </div>
+    <div id="msgBar" onclick="toggleLog()">
+      <div id="logPanel"></div>
+      <span id="msgText">...</span>
+      <span style="color:#444;font-size:5px;float:right">📜</span>
+    </div>
+  </div>
+
+</div>
+<script>
+// ─── PIXEL ART ────────────────────────────────────────────────────────────────
+const S=4;
+function px(ctx,x,y,c){ctx.fillStyle=c;ctx.fillRect(x*S,y*S,S,S);}
+
+function drawHero(canvas,state,equip){
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(state==='hurt')ctx.globalAlpha=0.5;
+  if(state==='dodge')ctx.globalAlpha=0.4;
+  const D=(x,y,c)=>px(ctx,x,y,c);
+  const hc=equip.head?equip.head.helmetColor:'#d4a017';
+  const ac=equip.head?equip.head.armorColor:'#3870bb';
+  const ad=equip.head?equip.head.armorDark:'#2a5090';
+  const sw=equip.weapon?equip.weapon.swordColor:'#dddddd';
+  const sh=equip.shield?equip.shield.shieldColor:'#aaaaaa';
+  const skin='#f5c49a',eye='#222',mouth='#c06060',boot='#2a1a0a',leg='#4a7ed0';
+  D(2,0,hc);D(3,0,hc);D(4,0,hc);D(5,0,hc);D(6,0,hc);D(7,0,hc);D(8,0,hc);D(9,0,hc);
+  D(1,1,hc);D(2,1,hc);D(3,1,hc);D(4,1,hc);D(5,1,hc);D(6,1,hc);D(7,1,hc);D(8,1,hc);D(9,1,hc);D(10,1,hc);
+  D(2,2,skin);D(3,2,skin);D(4,2,skin);D(5,2,skin);D(6,2,skin);D(7,2,skin);D(8,2,skin);D(9,2,skin);
+  D(2,3,skin);D(3,3,eye);D(4,3,eye);D(5,3,skin);D(6,3,skin);D(7,3,eye);D(8,3,eye);D(9,3,skin);
+  D(2,4,skin);D(3,4,skin);D(4,4,skin);D(5,4,skin);D(6,4,skin);D(7,4,skin);D(8,4,skin);D(9,4,skin);
+  D(3,5,skin);D(4,5,mouth);D(5,5,mouth);D(6,5,mouth);D(7,5,mouth);D(8,5,skin);
+  for(let y=6;y<=9;y++)for(let x=2;x<=9;x++)D(x,y,y===8&&(x===5||x===6)?ad:ac);
+  D(0,6,ac);D(1,6,ac);D(0,7,ac);D(1,7,ac);D(0,8,ac);D(1,8,ac);
+  const ao=state==='atk'?-1:0;
+  D(-1+ao,7,sw);D(-1+ao,8,sw);D(-1+ao,9,sw);D(-1+ao,10,sw);D(-1+ao,11,sw);
+  D(-2+ao,8,sh);D(ao,8,sh);
+  D(10,6,ac);D(11,6,ac);D(10,7,ac);D(11,7,ac);D(10,8,ac);D(11,8,ac);
+  if(state==='guard'){const sc=equip.shield?equip.shield.shieldColor:'#44aaff';D(12,5,sc);D(12,6,sc);D(12,7,sc);D(12,8,sc);D(12,9,sc);D(11,5,sc);D(11,9,sc);}
+  for(let x=3;x<=8;x++)D(x,10,leg);
+  D(3,11,leg);D(4,11,leg);D(7,11,leg);D(8,11,leg);
+  D(3,12,leg);D(4,12,leg);D(7,12,leg);D(8,12,leg);
+  D(2,13,boot);D(3,13,boot);D(4,13,boot);D(7,13,boot);D(8,13,boot);D(9,13,boot);
+  D(2,14,boot);D(3,14,boot);D(4,14,boot);D(7,14,boot);D(8,14,boot);D(9,14,boot);
+  if(state==='guard'){ctx.globalAlpha=0.18;ctx.fillStyle='#44aaff';ctx.fillRect(0,0,canvas.width,canvas.height);}
+  if(state==='dodge'){ctx.globalAlpha=0.5;ctx.fillStyle='#ffcc00';ctx.fillRect(0,0,canvas.width,canvas.height);}
+  ctx.globalAlpha=1;
+}
+
+function drawEnemy(canvas,typeIdx,state){
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(state==='hurt')ctx.globalAlpha=0.5;
+  const D=(x,y,c)=>px(ctx,x,y,c);
+  const C=[
+    {bc:'#1a8b3a',dc:'#0d5520',ec:'#44ff88',sc:'#fff',t:'slime'},
+    {bc:'#8b4513',dc:'#5c2e0d',ec:'#ff8844',sc:'#ffcc44',t:'goblin'},
+    {bc:'#ccc',dc:'#888',ec:'#fff',sc:'#aaa',t:'skeleton'},
+    {bc:'#2a5c2a',dc:'#1a3a1a',ec:'#88ff44',sc:'#44cc22',t:'orc'},
+    {bc:'#8b0000',dc:'#550000',ec:'#ff4444',sc:'#ff8800',t:'dragon'},
+    {bc:'#440088',dc:'#220044',ec:'#cc44ff',sc:'#ff44cc',t:'demon'},
+    {bc:'#8b6914',dc:'#5c4510',ec:'#ffcc44',sc:'#fff',t:'wolf'},
+    {bc:'#446644',dc:'#223322',ec:'#88ff88',sc:'#aaffaa',t:'zombie'},
+    {bc:'#1a1a5c',dc:'#0d0d3b',ec:'#8888ff',sc:'#ccccff',t:'darkelf'},
+    {bc:'#7a5c2a',dc:'#5c3d14',ec:'#ffaa44',sc:'#ffdd88',t:'troll'},
+    {bc:'#5c0022',dc:'#3b0011',ec:'#ff4488',sc:'#ffaacc',t:'vampire'},
+    {bc:'#1a1a3b',dc:'#0d0d22',ec:'#aaaaff',sc:'#ffffff',t:'lich'},
+    {bc:'#cc4400',dc:'#882200',ec:'#ffaa00',sc:'#ffff44',t:'phoenix'},
+  ];
+  const {bc,dc,ec,sc,t}=C[Math.min(typeIdx,12)];
+  if(t==='slime'){
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,4,bc));
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,5,bc));D(4,5,'#fff');D(5,5,'#fff');
+    [1,2,3,10,11,12].forEach(x=>D(x,6,bc));D(4,6,ec);D(5,6,ec);D(7,6,bc);D(8,6,ec);D(9,6,ec);
+    [1,2,3,6,7,10,11,12].forEach(x=>D(x,7,bc));D(4,7,dc);D(5,7,dc);D(8,7,dc);D(9,7,dc);
+    [1,2,3,4,8,9,10,11,12].forEach(x=>D(x,8,bc));D(5,8,'#111');D(6,8,'#111');D(7,8,'#111');
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,9,dc));
+  } else if(t==='goblin'){
+    D(1,1,bc);D(2,0,bc);D(12,1,bc);D(11,0,bc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,1,bc));
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,2,bc));
+    D(2,3,bc);D(3,3,ec);D(4,3,ec);[5,6,7,8].forEach(x=>D(x,3,bc));D(9,3,ec);D(10,3,ec);D(11,3,bc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,4,bc));
+    D(3,5,bc);D(4,5,sc);D(5,5,'#111');D(6,5,'#111');D(7,5,'#111');D(8,5,sc);D(9,5,bc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>{D(x,6,dc);D(x,7,dc);});
+    D(1,7,dc);D(0,8,sc);D(1,8,sc);D(2,8,sc);D(12,7,dc);D(13,8,sc);D(12,8,sc);D(11,8,sc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,8,dc));
+    D(3,9,dc);D(4,9,dc);D(8,9,dc);D(9,9,dc);D(3,10,dc);D(4,10,dc);D(8,10,dc);D(9,10,dc);
+    [2,3,4,8,9,10].forEach(x=>D(x,11,'#333'));
+  } else if(t==='skeleton'){
+    [4,5,6,7,8,9].forEach(x=>D(x,0,sc));
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,1,sc));
+    D(3,2,sc);D(4,2,ec);D(5,2,ec);[6,7].forEach(x=>D(x,2,sc));D(8,2,ec);D(9,2,ec);D(10,2,sc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,3,sc));
+    D(4,4,sc);D(5,4,'#111');D(6,4,sc);D(7,4,'#111');D(8,4,sc);D(9,4,sc);
+    [4,5,6,7,8,9].forEach(x=>D(x,5,sc));
+    D(3,6,sc);D(5,6,'#111');D(7,6,'#111');D(9,6,'#111');D(10,6,sc);
+    D(3,7,sc);D(5,7,'#111');D(7,7,'#111');D(9,7,'#111');D(10,7,sc);
+    [4,5,6,7,8,9].forEach(x=>D(x,8,sc));
+    D(1,5,sc);D(2,5,sc);D(2,6,sc);D(2,7,sc);D(1,8,sc);D(0,9,sc);
+    D(11,5,sc);D(12,5,sc);D(12,6,sc);D(12,7,sc);D(13,8,sc);D(14,9,sc);
+    [5,6,7,8].forEach(x=>D(x,9,sc));
+    D(4,10,sc);D(5,10,sc);D(8,10,sc);D(9,10,sc);D(4,11,sc);D(5,11,sc);D(8,11,sc);D(9,11,sc);
+  } else if(t==='orc'){
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,0,bc));D(2,0,'#888');D(11,0,'#888');
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,1,bc));
+    D(2,2,bc);D(3,2,bc);D(4,2,ec);D(5,2,ec);[6,7].forEach(x=>D(x,2,bc));D(8,2,bc);D(9,2,ec);D(10,2,ec);D(11,2,bc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,3,bc));
+    D(3,4,bc);D(4,4,dc);D(5,4,sc);D(6,4,dc);D(7,4,dc);D(8,4,sc);D(9,4,dc);D(10,4,bc);
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>{D(x,5,dc);D(x,6,dc);D(x,7,dc);});
+    D(0,6,bc);D(0,7,bc);D(13,6,bc);D(13,7,bc);
+    D(0,8,'#888');D(1,8,'#888');D(2,8,'#888');D(12,8,'#888');D(13,8,'#888');D(14,8,'#888');
+    [3,4,5,8,9,10].forEach(x=>D(x,8,dc));
+    [3,4,5,8,9,10].forEach(x=>D(x,9,'#333'));
+    [2,3,4,5,8,9,10,11].forEach(x=>D(x,10,'#333'));
+  } else if(t==='dragon'){
+    D(6,0,bc);D(7,0,ec);D(8,0,bc);D(10,0,bc);D(11,0,bc);D(12,1,bc);
+    [3,4,5,6,7,8,9,10,11].forEach(x=>D(x,1,bc));
+    D(2,2,bc);D(3,2,bc);D(4,2,ec);[5,6,7,8].forEach(x=>D(x,2,bc));D(9,2,ec);D(10,2,bc);D(11,2,bc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,3,bc));
+    D(3,4,bc);D(4,4,dc);D(5,4,'#ff6600');D(6,4,'#ffcc00');D(7,4,'#ffcc00');D(8,4,'#ff6600');D(9,4,dc);D(10,4,bc);
+    D(0,3,dc);D(1,3,dc);D(1,4,dc);D(0,5,dc);D(13,3,dc);D(14,3,dc);D(14,4,dc);D(13,5,dc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,5,bc));
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,6,bc));
+    [2,3,10,11].forEach(x=>D(x,7,bc));[4,5,6,7,8,9].forEach(x=>D(x,7,dc));
+    D(3,8,bc);D(4,8,bc);D(9,8,bc);D(10,8,bc);D(3,9,dc);D(4,9,dc);D(9,9,dc);D(10,9,dc);
+    [2,3,4,9,10,11].forEach(x=>D(x,10,ec));
+  } else if(t==='demon'){
+    D(3,0,ec);D(4,0,ec);D(9,0,ec);D(10,0,ec);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,1,bc));
+    D(2,2,bc);D(3,2,bc);D(4,2,ec);D(5,2,ec);[6,7].forEach(x=>D(x,2,bc));D(8,2,bc);D(9,2,ec);D(10,2,ec);D(11,2,bc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,3,bc));
+    D(3,4,bc);D(4,4,bc);D(5,4,'#111');D(6,4,'#111');D(7,4,'#111');D(8,4,'#111');D(9,4,bc);D(10,4,bc);D(3,4,sc);D(10,4,sc);
+    [1,2,3,4,5,6,7,8,9,10,11,12,13].forEach(x=>{D(x,5,dc);D(x,6,dc);D(x,7,dc);});
+    D(0,7,ec);D(13,7,ec);
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,8,dc));
+    [3,4,5,8,9,10].forEach(x=>D(x,9,dc));
+    [3,4,5,8,9,10].forEach(x=>D(x,10,ec));
+  } else if(t==='wolf'){
+    // 狼：低くて素早い体型
+    D(2,0,bc);D(3,0,bc);// 耳
+    D(9,0,bc);D(10,0,bc);
+    [3,4,5,6,7,8,9].forEach(x=>D(x,1,bc));
+    D(2,2,bc);D(3,2,ec);D(4,2,bc);[5,6,7,8].forEach(x=>D(x,2,bc));D(9,2,ec);D(10,2,bc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,3,bc));
+    D(4,4,'#fff');D(5,4,'#111');D(6,4,'#111');D(8,4,'#fff');// 牙
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,5,dc));
+    [1,2,11,12].forEach(x=>D(x,5,bc));// 前足
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,6,dc));
+    [1,2,10,11,12].forEach(x=>D(x,7,bc));// 後足
+    D(13,4,bc);D(14,3,bc);D(14,4,bc);// 尾
+  } else if(t==='zombie'){
+    // ゾンビ：腐った人型
+    [4,5,6,7,8,9].forEach(x=>D(x,0,bc));
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,1,bc));
+    D(3,2,bc);D(4,2,ec);D(5,2,ec);[6,7].forEach(x=>D(x,2,bc));D(8,2,ec);D(9,2,ec);D(10,2,bc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,3,bc));
+    D(4,4,bc);D(5,4,'#111');D(6,4,'#111');D(7,4,'#111');D(8,4,bc);
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>{D(x,5,dc);D(x,6,dc);});
+    D(1,6,dc);D(0,7,sc);D(1,7,sc);// 腐った腕
+    D(12,6,dc);D(13,7,sc);D(14,7,sc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,7,dc));
+    D(3,8,dc);D(4,8,dc);D(8,8,dc);D(9,8,dc);
+    D(3,9,'#333');D(4,9,'#333');D(8,9,'#333');D(9,9,'#333');
+  } else if(t==='darkelf'){
+    // ダークエルフ：とがった耳、魔法使い風
+    D(1,0,bc);D(2,1,bc);// 左耳
+    D(11,0,bc);D(10,1,bc);// 右耳
+    [3,4,5,6,7,8,9].forEach(x=>D(x,1,bc));
+    [2,3,4,5,6,7,8,9,10].forEach(x=>D(x,2,bc));
+    D(2,3,bc);D(3,3,ec);D(4,3,ec);[5,6,7].forEach(x=>D(x,3,bc));D(8,3,ec);D(9,3,ec);D(10,3,bc);
+    [2,3,4,5,6,7,8,9,10].forEach(x=>D(x,4,bc));
+    D(4,5,bc);D(5,5,'#888');D(6,5,'#888');D(7,5,'#888');D(8,5,bc);
+    [1,2,3,4,5,6,7,8,9,10,11].forEach(x=>{D(x,6,dc);D(x,7,dc);});
+    // 杖
+    D(0,4,sc);D(0,5,sc);D(0,6,sc);D(0,7,sc);D(0,8,sc);
+    D(-1,3,ec);D(0,3,ec);D(1,3,ec);
+    [3,4,5,8,9,10].forEach(x=>{D(x,8,dc);D(x,9,dc);});
+  } else if(t==='troll'){
+    // トロール：巨体、ずんぐり
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,0,bc));
+    D(2,0,bc);D(11,0,bc);// 角
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,1,bc));
+    D(1,2,bc);D(2,2,ec);D(3,2,ec);[4,5,6,7,8].forEach(x=>D(x,2,bc));D(9,2,ec);D(10,2,ec);D(11,2,bc);
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,3,bc));
+    D(3,4,bc);D(4,4,dc);[5,6,7,8].forEach(x=>D(x,4,bc));D(9,4,dc);D(10,4,bc);
+    [0,1,2,3,4,5,6,7,8,9,10,11,12,13].forEach(x=>{D(x,5,dc);D(x,6,dc);D(x,7,dc);});
+    [0,1,13,14].forEach(x=>D(x,6,bc));// 腕
+    [2,3,4,5,7,8,9,10].forEach(x=>{D(x,8,dc);D(x,9,dc);D(x,10,dc);});
+  } else if(t==='vampire'){
+    // ヴァンパイア：マント、鋭い牙
+    D(3,0,bc);D(4,0,bc);// 左角
+    D(9,0,bc);D(10,0,bc);// 右角
+    [4,5,6,7,8,9].forEach(x=>D(x,1,bc));
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,2,bc));
+    D(3,3,bc);D(4,3,ec);D(5,3,ec);[6,7].forEach(x=>D(x,3,bc));D(8,3,ec);D(9,3,ec);D(10,3,bc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,4,bc));
+    D(4,5,bc);D(5,5,sc);D(6,5,'#111');D(7,5,'#111');D(8,5,sc);D(9,5,bc);// 牙
+    // マント
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,6,dc));
+    D(0,6,bc);D(0,7,bc);D(0,8,bc);D(13,6,bc);D(13,7,bc);D(13,8,bc);
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>{D(x,7,dc);D(x,8,dc);});
+    [2,3,4,5,8,9,10,11].forEach(x=>D(x,9,dc));
+    [3,4,9,10].forEach(x=>D(x,10,bc));
+  } else if(t==='lich'){
+    // リッチ：浮いてる骸骨魔法使い
+    [4,5,6,7,8,9].forEach(x=>D(x,0,sc));
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,1,sc));
+    D(3,2,sc);D(4,2,ec);D(5,2,ec);[6,7].forEach(x=>D(x,2,sc));D(8,2,ec);D(9,2,ec);D(10,2,sc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,3,sc));
+    D(4,4,sc);D(5,4,'#111');D(7,4,'#111');D(9,4,sc);// 頭骨
+    // 王冠
+    D(3,0,ec);D(6,0,ec);D(9,0,ec);D(12,0,ec);
+    // ローブ
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,5,dc));
+    D(0,5,ec);D(0,6,ec);D(13,5,ec);D(13,6,ec);// 魔法の手
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>{D(x,6,dc);D(x,7,dc);});
+    [2,3,4,5,7,8,9,10].forEach(x=>D(x,8,dc));
+    // 浮遊表現（足なし、下にエフェクト）
+    D(5,9,ec);D(6,9,ec);D(7,9,ec);D(8,9,ec);
+  } else if(t==='phoenix'){
+    // フェニックス：炎の翼を持つ鳥
+    D(6,0,bc);D(7,0,ec);// くちばし
+    [4,5,6,7,8,9].forEach(x=>D(x,1,bc));
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,2,bc));
+    D(3,3,bc);D(4,3,ec);D(5,3,ec);[6,7].forEach(x=>D(x,3,bc));D(8,3,ec);D(9,3,ec);D(10,3,bc);
+    [3,4,5,6,7,8,9,10].forEach(x=>D(x,4,bc));
+    // 翼（炎色）
+    D(0,2,ec);D(1,2,ec);D(1,3,ec);D(0,4,ec);D(0,5,ec);D(1,4,ec);
+    D(12,2,ec);D(13,2,ec);D(12,3,ec);D(13,4,ec);D(13,5,ec);D(12,4,ec);
+    [1,2,3,4,5,6,7,8,9,10,11,12].forEach(x=>D(x,5,bc));
+    [2,3,4,5,6,7,8,9,10,11].forEach(x=>D(x,6,dc));
+    // 尾羽（炎）
+    D(4,7,ec);D(5,7,ec);D(6,7,ec);D(7,7,ec);D(8,7,ec);D(9,7,ec);
+    D(3,8,ec);D(5,8,sc);D(7,8,sc);D(9,8,ec);
+  }
+  if(state==='poison'){ctx.globalAlpha=0.3;ctx.fillStyle='#44ff44';ctx.fillRect(0,0,canvas.width,canvas.height);}
+  else if(state==='burn'){ctx.globalAlpha=0.3;ctx.fillStyle='#ff6600';ctx.fillRect(0,0,canvas.width,canvas.height);}
+  ctx.globalAlpha=1;
+}
+
+// ─── STARS ───────────────────────────────────────────────────────────────────
+const arenaEl=document.getElementById('arena');
+for(let i=0;i<40;i++){
+  const s=document.createElement('div');s.className='star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*55}%;opacity:${.3+Math.random()*.7};`;
+  arenaEl.insertBefore(s,arenaEl.firstChild);
+}
+
+// ─── SHOP ITEMS (consumables sold in home shop) ───────────────────────────────
+const SHOP_CATALOG=[
+  {id:'potion',   name:'ポーション',    icon:'🧪', desc:'HP+40回復',       price:20},
+  {id:'hipotion', name:'ハイポーション',icon:'💊', desc:'HP全回復',        price:60},
+  {id:'ether',    name:'エーテル',      icon:'💧', desc:'MP+20回復',       price:25},
+  {id:'elixir',   name:'エリクサー',    icon:'🌟', desc:'HP&MP全回復',     price:120},
+  {id:'powerup',  name:'パワードリンク',icon:'⚡', desc:'ATK+8(1戦)',      price:35},
+  {id:'bomb',     name:'ファイアボム',  icon:'💣', desc:'敵に30固定ダメ',  price:40},
+  {id:'antidote', name:'解毒剤',        icon:'🌿', desc:'毒を解除',        price:15},
+  {id:'thunder',  name:'雷石',          icon:'⚡', desc:'敵を確定スタン',  price:50},
+  {id:'holyWater',name:'聖水',          icon:'💦', desc:'敵の状態異常解除+10ダメ', price:35},
+  {id:'holBread', name:'聖なるパン',    icon:'🍞', desc:'HP+20+3ターン再生',price:40},
+  {id:'heroPotion',name:'英雄の薬',     icon:'🦸', desc:'次の攻撃ダメ×2', price:55},
+  {id:'ironWall', name:'鉄壁の石',      icon:'🪨', desc:'次の攻撃を完全無効',price:80},
+];
+
+// ─── ITEMS (battle use) ───────────────────────────────────────────────────────
+const ITEMS={
+  potion:   {name:'ポーション',    icon:'🧪',desc:'HP+40',          use:g=>{healP(g,40);return 'HP+40回復！';}},
+  hipotion: {name:'ハイポーション',icon:'💊',desc:'HP全回復',       use:g=>{healP(g,g.pMaxHp);return 'HPが全回復！';}},
+  ether:    {name:'エーテル',      icon:'💧',desc:'MP+20',          use:g=>{g.mp=Math.min(g.mpMax,g.mp+20);return 'MP+20回復！';}},
+  powerup:  {name:'パワードリンク',icon:'⚡',desc:'ATK+8',          use:g=>{g.atkBuff+=8;return 'ATK+8アップ！';}},
+  antidote: {name:'解毒剤',        icon:'🌿',desc:'毒を解除',       use:g=>{g.pSt=g.pSt.filter(s=>s!=='poison');return '毒が治った！';}},
+  bomb:     {name:'ファイアボム',  icon:'💣',desc:'敵に30ダメ',     use:g=>{g.eHp=Math.max(0,g.eHp-30);showFloat('💥-30','#ff8800',true);return 'ファイアボム！敵に30ダメ！';}},
+  elixir:   {name:'エリクサー',    icon:'🌟',desc:'HP&MP全回復',    use:g=>{healP(g,g.pMaxHp);g.mp=g.mpMax;return 'HP&MP全回復！';}},
+  thunder:  {name:'雷石',          icon:'⚡',desc:'敵を確定スタン', use:g=>{if(!g.eSt.includes('stun'))g.eSt.push('stun');showFloat('STUN!💫','#ffff00',true);return '雷石！敵をスタンさせた！';}},
+  holyWater:{name:'聖水',          icon:'💦',desc:'敵の状態異常解除+10ダメ', use:g=>{g.eSt=[];g.eHp=Math.max(0,g.eHp-10);showFloat('-10💦','#44aaff',true);return '聖水！敵の状態異常を解除して10ダメ！';}},
+  holBread: {name:'聖なるパン',    icon:'🍞',desc:'HP+20+再生3T',   use:g=>{healP(g,20);if(!g.pSt.includes('regen'))g.pSt.push('regen');g.regenTurns=3;showFloat('+20🍞','#ffcc88',false);return '聖なるパン！HP+20、3ターン再生！';}},
+  heroPotion:{name:'英雄の薬',     icon:'🦸',desc:'次の攻撃×2',    use:g=>{g.heroMode=true;showFloat('HERO!🦸','#ffdd00',false);return '英雄の薬！次の攻撃が2倍になる！';}},
+  ironWall: {name:'鉄壁の石',      icon:'🪨',desc:'2ターン攻撃完全無効', use:g=>{g.ironWall=2;showFloat('WALL!🪨','#aaaaaa',false);return '鉄壁の石！2ターン攻撃を完全に防ぐ！';}},
+};
+
+// ─── SKILLS ──────────────────────────────────────────────────────────────────
+const SKILLS=[
+  {id:'atkUp',  name:'剛力',      desc:'ATK+5(永続)',        apply:g=>{g.atkBase+=5;}},
+  {id:'atkUp2', name:'武器強化',  desc:'ATK+8(永続)',        apply:g=>{g.atkBase+=8;}},
+  {id:'hpUp',   name:'剛健',      desc:'最大HP+25',          apply:g=>{g.pMaxHp+=25;healP(g,25);}},
+  {id:'mpUp',   name:'賢者の心',  desc:'最大MP+10',          apply:g=>{g.mpMax+=10;g.mp=Math.min(g.mp+10,g.mpMax);}},
+  {id:'drain',  name:'吸命',      desc:'攻撃でHP+6吸収',     apply:g=>{g.hasDrain=true;}},
+  {id:'counter',name:'カウンター',desc:'ガード後反撃+20',    apply:g=>{g.hasCounter=true;}},
+  {id:'critUp', name:'鷹の目',    desc:'クリティカル率+15%', apply:g=>{g.critRate+=0.15;}},
+  {id:'mpCost', name:'魔力解放',  desc:'魔法コスト-4',       apply:g=>{g.magCost=Math.max(5,g.magCost-4);}},
+  {id:'regen',  name:'再生',      desc:'毎ターンHP+5回復',   apply:g=>{g.hasRegen=true;}},
+  {id:'double', name:'連撃',      desc:'25%で2回攻撃',       apply:g=>{g.hasDouble=true;}},
+  {id:'poisonA',name:'毒刃',      desc:'攻撃25%で敵に毒',    apply:g=>{g.hasPoisonAtk=true;}},
+  {id:'dodgeUp',name:'風の足',    desc:'回避率+15%',         apply:g=>{g.dodgeRate+=0.15;}},
+];
+
+// ─── EQUIPMENT ───────────────────────────────────────────────────────────────
+const EQUIP_POOL={
+  head:[
+    {id:'ironHelm',   name:'鉄兜',       slot:'head', stat:'DEF+3',                   def:3,                          helmetColor:'#888',   armorColor:'#3870bb',armorDark:'#2a5090',minWave:1},
+    {id:'mageHat',    name:'魔道士の帽子',slot:'head', stat:'ATK-2 魔法ダメ+15% MP+10',def:0, atkBonus:-2, magMult:.15, mpBonus:10, helmetColor:'#4422aa',armorColor:'#2a1a66',armorDark:'#1a0a44',minWave:2},
+    {id:'goldHelm',   name:'金兜',        slot:'head', stat:'DEF+6',                   def:6,                          helmetColor:'#d4a017',armorColor:'#c0801a',armorDark:'#8a5510',minWave:3},
+    {id:'darkHelm',   name:'魔神兜',      slot:'head', stat:'DEF+4 ATK+5',             def:4, atkBonus:5,              helmetColor:'#440088',armorColor:'#2a0060',armorDark:'#180040',minWave:4},
+    {id:'sageCrown',  name:'賢者の冠',    slot:'head', stat:'魔法ダメ+25% 魔法コスト-4',def:0, magMult:.25, magCostBonus:4, helmetColor:'#ffe066',armorColor:'#8a6600',armorDark:'#5a4400',minWave:4},
+    {id:'dragonHelm', name:'竜鱗兜',      slot:'head', stat:'DEF+8 ATK+3',              def:8, atkBonus:3,             helmetColor:'#8b0000',armorColor:'#550000',armorDark:'#330000',minWave:5},
+    {id:'trainerHat', name:'調教師の帽子',slot:'head', stat:'DEF+2 ペットEXP+50%',      def:2, petExpBonus:.50,        helmetColor:'#228822',armorColor:'#1a5c1a',armorDark:'#0d3b0d',minWave:2},
+    {id:'beastHelm',  name:'魔獣使いの兜',slot:'head', stat:'DEF+4 ペット発動率+8%',    def:4, petChanceBonus:.08,     helmetColor:'#8b4400',armorColor:'#5c2e00',armorDark:'#3b1e00',minWave:4},
+    {id:'poisonHelm',  name:'毒蛇の兜',   slot:'head', stat:'DEF+2 毒付与+5% 即死+2%',  def:2, headPoisonAtk:true, ikBonus:.02, helmetColor:'#1a5c1a',armorColor:'#0d3b0d',armorDark:'#0a2a0a',minWave:2},
+    {id:'deathHelm',   name:'死神の冠',   slot:'head', stat:'DEF+4 即死+5%',            def:4, ikBonus:.05,            helmetColor:'#222',armorColor:'#111',armorDark:'#0a0a0a',minWave:4},
+  ],
+  weapon:[
+    {id:'ironSword',   name:'鉄剣',     slot:'weapon', stat:'ATK+5',                          atk:5,  swordColor:'#aaaaaa',minWave:1},
+    {id:'woodStaff',   name:'木の杖',   slot:'weapon', stat:'ATK+2 魔法コスト-3',              atk:2,  magCostBonus:3, swordColor:'#8b5c2a',minWave:2},
+    {id:'flameSword',  name:'炎剣',     slot:'weapon', stat:'ATK+10 炎付与30%',                atk:10, burnChance:.3,  swordColor:'#ff6600',minWave:2},
+    {id:'poisonDagger',name:'毒針',     slot:'weapon', stat:'ATK+4 毒付与50% 即死+3%',         atk:4,  poisonChance:.50, ikBonus:.03, swordColor:'#44cc44',minWave:2},
+    {id:'iceStaff',    name:'氷の杖',   slot:'weapon', stat:'ATK+3 魔法ダメ+15% スタン30%',    atk:3,  magMult:.15, stunChance:.30, swordColor:'#88ccff',minWave:3},
+    {id:'frostBlade',  name:'氷刃',     slot:'weapon', stat:'ATK+9 スタン25%',                 atk:9,  stunChance:.25, swordColor:'#aaddff',minWave:3},
+    {id:'flameStaff',  name:'炎の杖',   slot:'weapon', stat:'ATK+3 魔法ダメ+15% 炎付与40%',    atk:3,  magMult:.15, burnChance:.40, swordColor:'#ff4400',minWave:3},
+    {id:'sageStaff',   name:'賢者の杖', slot:'weapon', stat:'ATK+4 魔法コスト-5 MP+15',        atk:4,  magCostBonus:5, mpBonus:15, swordColor:'#ffe066',minWave:4},
+    {id:'darkBlade',   name:'闇の剣',   slot:'weapon', stat:'ATK+15 毒付与20%',                atk:15, poisonChance:.20, swordColor:'#8844ff',minWave:5},
+    {id:'deathScythe', name:'死神の鎌', slot:'weapon', stat:'ATK+8 毒付与30% 即死+6%',         atk:8,  poisonChance:.30, ikBonus:.06, swordColor:'#228822',minWave:5},
+    {id:'demonStaff',  name:'魔王の杖', slot:'weapon', stat:'ATK+5 魔法ダメ+25% 毎ターンMP+3', atk:5,  magMult:.25, mpRegen:3, swordColor:'#cc44ff',minWave:6},
+    {id:'petFlute',    name:'魔力の笛',  slot:'weapon', stat:'ATK+3 ペット回復+8 ペット戦闘+4ダメ', atk:3, petHealAmp:8, petAtkAmp:4, swordColor:'#44cc88',minWave:2},
+    {id:'familiarSwd', name:'使い魔の剣',slot:'weapon', stat:'ATK+7 ペット発動時+6ダメ',          atk:7, petBonusDmg:6, swordColor:'#88ff44',minWave:4},
+  ],
+  shield:[
+    {id:'woodShield',   name:'木盾',        slot:'shield', stat:'DODGE+15%',               dodgeBonus:.15, shieldColor:'#8b5c2a',minWave:1},
+    {id:'magicShield',  name:'魔力の盾',    slot:'shield', stat:'DEF+2 魔法ダメ+10%',       def:2, magMult:.10, shieldColor:'#8844ff',minWave:2},
+    {id:'ironShield',   name:'鉄盾',        slot:'shield', stat:'DEF+4',                   def:4, shieldColor:'#888888',minWave:2},
+    {id:'poisonBuckler',name:'毒霧の小盾', slot:'shield', stat:'DEF+1 毒反射8% 即死+2%',   def:1, poisonReflect:.08, ikBonus:.02, shieldColor:'#2d7a2d',minWave:2},
+    {id:'mirrorShield', name:'鏡盾',        slot:'shield', stat:'DEF+3 反射10%',            def:3, reflect:.10, shieldColor:'#ccddff',minWave:3},
+    {id:'magicBarrier', name:'魔法障壁',    slot:'shield', stat:'炎上ダメ-30% MP+10',       magBarrier:.30, mpBonus:10, shieldColor:'#aa44ff',minWave:4},
+    {id:'cursedShield', name:'呪いの盾',    slot:'shield', stat:'DEF+5 即死+4%',            def:5, ikBonus:.04, shieldColor:'#1a1a1a',minWave:4},
+    {id:'aegis',        name:'神盾アイギス',slot:'shield', stat:'DEF+6 DODGE+15%',          def:6, dodgeBonus:.15, shieldColor:'#ffe066',minWave:5},
+    {id:'petScaleSh',  name:'ペットの鱗盾', slot:'shield', stat:'DEF+3 孵化後DODGE+10%',    def:3, petDodge:.10,   shieldColor:'#44aa44',minWave:2},
+    {id:'bondShield',  name:'絆の盾',        slot:'shield', stat:'DEF+4 ペット発動時HP+5',   def:4, petHealBonus:5, shieldColor:'#44ff88',minWave:4},
+  ],
+};
+
+const ENAMES=['スライム','ゴブリン','スケルトン','オーク戦士','ドラゴン','魔王','ウルフ','ゾンビ','ダークエルフ','トロール','ヴァンパイア','リッチ','フェニックス'];
+
+// ─── PET DEFINITIONS ─────────────────────────────────────────────────────────
+const PET_DEFS = [
+  // 戦闘タイプ
+  { id:'dragonKid', name:'ドラゴン子', type:'battle', color:'#cc2200', ec:'#ff8800',
+    lv1:{chance:.15, desc:'15%で敵に7ダメ',      fn:(g)=>{ g.eHp=Math.max(0,g.eHp-7);  showFloat('-7🔥','#ff6600',true);  SND.sfxPetBattle(); }},
+    lv5:{chance:.20, desc:'20%で20ダメ+炎上',     fn:(g)=>{ g.eHp=Math.max(0,g.eHp-20); showFloat('-20🔥','#ff4400',true); if(!g.eSt.includes('burn'))g.eSt.push('burn'); SND.sfxPetBattle(); }},
+    lv10:{chance:.25, desc:'25%で30ダメ+炎上+毒', fn:(g)=>{ g.eHp=Math.max(0,g.eHp-30); showFloat('-30🔥','#ff2200',true); if(!g.eSt.includes('burn'))g.eSt.push('burn'); if(!g.eSt.includes('poison'))g.eSt.push('poison'); SND.sfxPetBattle(); }},
+  },
+  { id:'slimeWarrior', name:'スライム戦士', type:'battle', color:'#1a8b3a', ec:'#44ff88',
+    lv1:{chance:.20, desc:'20%で敵に5ダメ',       fn:(g)=>{ g.eHp=Math.max(0,g.eHp-5);  showFloat('-5','#44ff88',true);    SND.sfxPetBattle(); }},
+    lv5:{chance:.25, desc:'25%で12ダメ+毒',        fn:(g)=>{ g.eHp=Math.max(0,g.eHp-12); showFloat('-12☠','#44ff44',true);  if(!g.eSt.includes('poison'))g.eSt.push('poison'); SND.sfxPetBattle(); }},
+    lv10:{chance:.30, desc:'30%で18ダメ+毒+スタン',fn:(g)=>{ g.eHp=Math.max(0,g.eHp-18); showFloat('-18☠💫','#44ff44',true);if(!g.eSt.includes('poison'))g.eSt.push('poison');if(!g.eSt.includes('stun'))g.eSt.push('stun'); SND.sfxPetBattle(); }},
+  },
+  { id:'skullPet', name:'骸骨兵', type:'battle', color:'#cccccc', ec:'#ffffff',
+    lv1:{chance:.12, desc:'12%で敵スタン',         fn:(g)=>{ if(!g.eSt.includes('stun'))g.eSt.push('stun'); showFloat('STUN!💫','#ffffff',true); SND.sfxPetBattle(); }},
+    lv5:{chance:.20, desc:'20%でスタン+15ダメ',    fn:(g)=>{ g.eHp=Math.max(0,g.eHp-15); if(!g.eSt.includes('stun'))g.eSt.push('stun'); showFloat('-15💫','#aaaaaa',true); SND.sfxPetBattle(); }},
+    lv10:{chance:.25, desc:'25%でスタン+20ダメ',   fn:(g)=>{ g.eHp=Math.max(0,g.eHp-20); if(!g.eSt.includes('stun'))g.eSt.push('stun'); showFloat('-20💫','#ffffff',true); SND.sfxPetBattle(); }},
+  },
+  // 回復タイプ
+  { id:'fairy', name:'妖精', type:'heal', color:'#ff88cc', ec:'#ffffff',
+    lv1:{chance:.08, desc:'毎ターン8%でHP+10',     fn:(g)=>{ healP(g,10); showFloat('+10💚','#44ff88',false); SND.sfxPetHeal(); }},
+    lv5:{chance:.20, desc:'毎ターン20%でHP+20',    fn:(g)=>{ healP(g,20); showFloat('+20💚','#44ff88',false); SND.sfxPetHeal(); }},
+    lv10:{chance:.25, desc:'毎ターン25%でHP+30',   fn:(g)=>{ healP(g,30); showFloat('+30💚','#44ff88',false); SND.sfxPetHeal(); }},
+  },
+  { id:'phoenix', name:'フェニックス', type:'heal', color:'#ff6600', ec:'#ffcc00',
+    lv1:{chance:1.0, desc:'HP30%以下で1回HP+30',   fn:(g,pet)=>{ if(g.pHp/g.pMaxHp<=.3&&!pet.phoenixUsed){pet.phoenixUsed=true;healP(g,30);showFloat('+30🔥','#ff8800',false);SND.sfxPetHeal();} }, conditional:true },
+    lv5:{chance:1.0, desc:'HP30%以下で毎回HP+40',  fn:(g)=>{ if(g.pHp/g.pMaxHp<=.3){healP(g,40);showFloat('+40🔥','#ff6600',false);SND.sfxPetHeal();} }, conditional:true },
+    lv10:{chance:1.0, desc:'HP40%以下で毎回HP+50', fn:(g)=>{ if(g.pHp/g.pMaxHp<=.4){healP(g,50);showFloat('+50🔥','#ff4400',false);SND.sfxPetHeal();} }, conditional:true },
+  },
+  { id:'holyBeast', name:'聖獣', type:'heal', color:'#ffffaa', ec:'#44aaff',
+    lv1:{chance:.08, desc:'毎ターン8%でMP+6',      fn:(g)=>{ g.mp=Math.min(g.mpMax,g.mp+6);  showFloat('+6MP','#44aaff',false); SND.sfxPetHeal(); }},
+    lv5:{chance:.20, desc:'毎ターン20%でMP+12',    fn:(g)=>{ g.mp=Math.min(g.mpMax,g.mp+12); showFloat('+12MP','#66ccff',false); SND.sfxPetHeal(); }},
+    lv10:{chance:.25, desc:'毎ターン25%でMP+15+HP+8',fn:(g)=>{ g.mp=Math.min(g.mpMax,g.mp+15);healP(g,8);showFloat('+15MP+8HP','#66ccff',false);SND.sfxPetHeal(); }},
+  },
+  // バフタイプ
+  { id:'sageBird', name:'賢者の鳥', type:'buff', color:'#88aaff', ec:'#ffffff',
+    lv1:{passive:true, desc:'クリティカル率+8%',   apply:(g)=>{ g.critRate+=.08; }},
+    lv5:{passive:true, desc:'クリティカル率+20%',  apply:(g)=>{ g.critRate+=.20; }},
+    lv10:{passive:true, desc:'クリティカル率+30%', apply:(g)=>{ g.critRate+=.30; }},
+  },
+  { id:'magicCat', name:'魔法猫', type:'buff', color:'#aa44ff', ec:'#ffaaff',
+    lv1:{passive:true, desc:'魔法ダメ+12%',  magMult:.12},
+    lv5:{passive:true, desc:'魔法ダメ+28%',  magMult:.28},
+    lv10:{passive:true, desc:'魔法ダメ+40%', magMult:.40},
+  },
+  // 特殊タイプ
+  { id:'goldMouse', name:'金ねずみ', type:'special', color:'#ffcc00', ec:'#ff8800',
+    lv1:{passive:true, desc:'コインドロップ+30%',  coinBonus:.30},
+    lv5:{passive:true, desc:'コインドロップ+70%',  coinBonus:.70},
+    lv10:{passive:true, desc:'コインドロップ+100%',coinBonus:1.00},
+  },
+  { id:'stoneGuard', name:'石像', type:'special', color:'#888888', ec:'#aaaaaa',
+    lv1:{passive:true, desc:'状態異常25%ブロック', blockChance:.25},
+    lv5:{passive:true, desc:'状態異常60%ブロック', blockChance:.60},
+    lv10:{passive:true, desc:'状態異常70%ブロック',blockChance:.70},
+  },
+];
+
+// ─── PET PIXEL ART ───────────────────────────────────────────────────────────
+function drawPet(canvas, petDef, lv){
+  if(!canvas||!petDef) return;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const D=(x,y,c)=>{ ctx.fillStyle=c; ctx.fillRect(x*3,y*3,3,3); };
+  const bc=petDef.color, ec=petDef.ec;
+  const t=petDef.type;
+  // LV5+ glow
+  if(lv>=10){ ctx.globalAlpha=0.35; ctx.fillStyle='#ffe066'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.globalAlpha=1; }
+  else if(lv>=5){ ctx.globalAlpha=0.2; ctx.fillStyle=bc; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.globalAlpha=1; }
+
+  if(t==='battle'){
+    // small dragon/warrior shape
+    D(4,1,bc);D(5,1,bc);D(6,1,bc);D(7,1,bc);
+    D(3,2,bc);D(4,2,ec);D(5,2,bc);D(6,2,bc);D(7,2,ec);D(8,2,bc);
+    D(3,3,bc);D(4,3,bc);D(5,3,bc);D(6,3,bc);D(7,3,bc);D(8,3,bc);
+    D(4,4,bc);D(5,4,'#111');D(6,4,'#111');D(7,4,bc);
+    D(3,5,bc);D(4,5,bc);D(5,5,bc);D(6,5,bc);D(7,5,bc);D(8,5,bc);
+    D(3,6,bc);D(4,6,bc);D(7,6,bc);D(8,6,bc);
+    D(3,7,bc);D(4,7,bc);D(7,7,bc);D(8,7,bc);
+    // tail
+    D(9,5,bc);D(10,4,bc);D(10,5,bc);
+  } else if(t==='heal'){
+    // fairy/cute round shape
+    D(4,1,bc);D(5,1,bc);D(6,1,bc);D(7,1,bc);
+    D(3,2,bc);D(4,2,bc);D(5,2,ec);D(6,2,ec);D(7,2,bc);D(8,2,bc);
+    D(3,3,bc);D(4,3,bc);D(5,3,bc);D(6,3,bc);D(7,3,bc);D(8,3,bc);
+    D(4,4,bc);D(5,4,bc);D(6,4,bc);D(7,4,bc);
+    D(3,5,bc);D(4,5,bc);D(5,5,bc);D(6,5,bc);D(7,5,bc);D(8,5,bc);
+    D(4,6,bc);D(5,6,bc);D(6,6,bc);D(7,6,bc);
+    // wings
+    D(1,3,'#ffffff');D(2,3,'#ffffff');D(1,4,'#ffffff');
+    D(9,3,'#ffffff');D(10,3,'#ffffff');D(10,4,'#ffffff');
+  } else if(t==='buff'){
+    // bird/cat shape
+    D(5,0,bc);D(6,0,bc);// ears/top
+    D(4,1,bc);D(5,1,bc);D(6,1,bc);D(7,1,bc);
+    D(3,2,bc);D(4,2,bc);D(5,2,ec);D(6,2,ec);D(7,2,bc);D(8,2,bc);
+    D(3,3,bc);D(4,3,bc);D(5,3,bc);D(6,3,bc);D(7,3,bc);D(8,3,bc);
+    D(4,4,bc);D(5,4,bc);D(6,4,bc);D(7,4,bc);
+    D(3,5,bc);D(4,5,bc);D(5,5,bc);D(6,5,bc);D(7,5,bc);D(8,5,bc);
+    D(3,6,bc);D(4,6,bc);D(7,6,bc);D(8,6,bc);
+    D(3,7,bc);D(4,7,bc);D(7,7,bc);D(8,7,bc);
+  } else {
+    // special: round coin/rock shape
+    D(4,1,bc);D(5,1,bc);D(6,1,bc);D(7,1,bc);
+    D(3,2,bc);D(4,2,bc);D(5,2,bc);D(6,2,bc);D(7,2,bc);D(8,2,bc);
+    D(3,3,bc);D(4,3,ec);D(5,3,bc);D(6,3,bc);D(7,3,ec);D(8,3,bc);
+    D(3,4,bc);D(4,4,bc);D(5,4,bc);D(6,4,bc);D(7,4,bc);D(8,4,bc);
+    D(3,5,bc);D(4,5,bc);D(5,5,'#111');D(6,5,'#111');D(7,5,bc);D(8,5,bc);
+    D(4,6,bc);D(5,6,bc);D(6,6,bc);D(7,6,bc);
+    D(4,7,bc);D(5,7,bc);D(6,7,bc);D(7,7,bc);
+  }
+  // egg display (before hatch)
+  ctx.globalAlpha=1;
+}
+
+function drawEgg(canvas){
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const D=(x,y,c)=>{ ctx.fillStyle=c; ctx.fillRect(x*3,y*3,3,3); };
+  // egg shape
+  const eg='#fffbe0', es='#ddcc99';
+  D(4,1,eg);D(5,1,eg);D(6,1,eg);D(7,1,eg);
+  D(3,2,eg);D(4,2,eg);D(5,2,eg);D(6,2,eg);D(7,2,eg);D(8,2,eg);
+  D(3,3,eg);D(4,3,eg);D(5,3,eg);D(6,3,eg);D(7,3,eg);D(8,3,eg);
+  D(3,4,eg);D(4,4,eg);D(5,4,es);D(6,4,eg);D(7,4,eg);D(8,4,eg);
+  D(3,5,eg);D(4,5,eg);D(5,5,eg);D(6,5,eg);D(7,5,eg);D(8,5,eg);
+  D(3,6,eg);D(4,6,eg);D(5,6,eg);D(6,6,eg);D(7,6,eg);D(8,6,eg);
+  D(4,7,eg);D(5,7,eg);D(6,7,eg);D(7,7,eg);
+  D(4,8,eg);D(5,8,eg);D(6,8,eg);D(7,8,eg);
+}
+
+const E_ATK=[0.9,1.0,1.2,1.2,1.5,1.8,1.1,0.8,1.3,0.9,1.2,1.4,1.0];
+const E_HP=[1.0,1.1,1.0,1.4,1.7,2.0,0.9,1.3,1.0,2.0,1.2,1.3,1.4];
+const E_SP=['none','poison','stun','none','burn','all','none','none','burn','none','drain','stun','none'];
+// Coin drop per enemy type
+const E_COIN=[8,12,10,18,30,50,10,12,16,20,25,28,30];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let G={};
+function initG(){
+  G={
+    screen:'home', // 'home' | 'battle'
+    phase:'idle',
+    pHp:100,pMaxHp:100,mp:20,mpMax:20,
+    exp:0,expNext:20,lv:1,
+    atkBase:10,critRate:.15,magCost:12,guardRate:.5,dodgeRate:.3,
+    atkBuff:0,hasDrain:false,hasCounter:false,hasRegen:false,hasDouble:false,hasPoisonAtk:false,
+    heroMode:false, ironWall:0, regenTurns:0, wolfDodgeNext:false,
+    pSt:[],eSt:[],
+    score:0,wave:1,coins:30, // start with 30 coins so player can buy 1 item
+    eHp:0,eMaxHp:0,eTypeIdx:0,
+    enemyRevived:false,
+    guarding:false,counterReady:false,dodgeReady:false,
+    inv:[],
+    itemOpen:false,learned:[],
+    equip:{head:null,weapon:null,shield:null},
+    heroState:'idle',
+    // pet
+    pet:{ hatched:false, def:null, lv:1, exp:0, expNext:30, phoenixUsed:false },
+  };
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LOG_MAX=20;
+const G_LOG=[];
+function setMsg(t){
+  document.getElementById('msgText').textContent=t;
+  G_LOG.push(t);
+  if(G_LOG.length>LOG_MAX) G_LOG.shift();
+  renderLog();
+}
+function renderLog(){
+  const p=document.getElementById('logPanel');
+  p.innerHTML='';
+  [...G_LOG].reverse().forEach((msg,i)=>{
+    const d=document.createElement('div');
+    d.className='logEntry';
+    d.textContent=(i===0?'▶ ':'')+msg;
+    p.appendChild(d);
+  });
+}
+function toggleLog(){
+  document.getElementById('logPanel').classList.toggle('open');
+}
+function healP(g,n){g.pHp=Math.min(g.pMaxHp,g.pHp+n);}
+function getEquipDef(){return (G.equip.head?.def||0)+(G.equip.weapon?.def||0)+(G.equip.shield?.def||0);}
+function getEquipAtk(){return (G.equip.weapon?.atk||0)+(G.equip.head?.atkBonus||0);}
+function getEquipMagMult(){return 1+(G.equip.weapon?.magMult||0)+(G.equip.head?.magMult||0)+(G.equip.shield?.magMult||0)+getPetPassive('magMult');}
+function getEquipMagCostBonus(){return (G.equip.weapon?.magCostBonus||0)+(G.equip.head?.magCostBonus||0);}
+function getEquipDodge(){
+  const base = G.equip.shield?.dodgeBonus||0;
+  // ペットの鱗盾：孵化後のみDODGEボーナス
+  const petDodge = (G.equip.shield?.petDodge||0) * (G.pet.hatched?1:0);
+  return base + petDodge;
+}
+function getTotalDodge(){return Math.min(.75,G.dodgeRate+getEquipDodge());}
+function getAtk(){return G.atkBase+(G.atkBuff||0)+Math.floor(G.lv*1.5)+getEquipAtk();}
+
+// 装備のmpBonusを初回装備時に適用
+function applyEquipOnChange(eq){
+  if(eq.mpBonus){ G.mp=Math.min(G.mpMax+eq.mpBonus, G.mp+eq.mpBonus); G.mpMax+=eq.mpBonus; }
+}
+
+function showFloat(txt,color,onEnemy=false){
+  const el=document.createElement('div');el.className='floatTxt';el.textContent=txt;el.style.color=color;
+  el.style.left=(onEnemy?rand(55,75):rand(10,30))+'%';el.style.bottom=rand(40,55)+'%';
+  arenaEl.appendChild(el);setTimeout(()=>el.remove(),900);
+}
+function flashEnemy(){
+  const c=document.getElementById('enemySprite');
+  c.style.filter='brightness(3)';setTimeout(()=>{c.style.filter='';redrawSprites();},150);
+  setTimeout(()=>{c.style.filter='brightness(2)';},200);setTimeout(()=>{c.style.filter='';redrawSprites();},320);
+}
+function flashPlayer(){
+  const c=document.getElementById('playerSprite');
+  c.style.filter='saturate(10) hue-rotate(340deg) brightness(1.5)';
+  setTimeout(()=>{c.style.filter='';redrawSprites();},150);
+  setTimeout(()=>{c.style.filter='saturate(5) hue-rotate(340deg)';},200);
+  setTimeout(()=>{c.style.filter='';redrawSprites();},320);
+}
+function redrawSprites(){
+  const hs=G.guarding?'guard':G.heroState;
+  drawHero(document.getElementById('playerSprite'),hs,G.equip);
+  const est=G.eSt.includes('burn')?'burn':G.eSt.includes('poison')?'poison':'idle';
+  drawEnemy(document.getElementById('enemySprite'),G.eTypeIdx,est);
+  // pet
+  const pc=document.getElementById('petSprite');
+  if(G.pet.hatched&&G.pet.def){
+    // LV10で1.5倍、LV5で1.2倍
+    const scale = G.pet.lv>=10 ? 1.5 : G.pet.lv>=5 ? 1.2 : 1.0;
+    pc.style.width  = Math.round(48*scale)+'px';
+    pc.style.height = Math.round(48*scale)+'px';
+    drawPet(pc,G.pet.def,G.pet.lv);
+  } else {
+    pc.style.width='48px'; pc.style.height='48px';
+    drawEgg(pc);
+  }
+  document.getElementById('enemyNameTag').textContent=
+    G.eHp>0?(ENAMES[Math.min(G.eTypeIdx,12)]+' HP:'+Math.max(0,G.eHp)+'/'+G.eMaxHp):'';
+}
+
+// ─── SCREEN SWITCHING ────────────────────────────────────────────────────────
+function showScreen(name){
+  const home = document.getElementById('homeScreen');
+  const battle = document.getElementById('battleScreen');
+  home.classList.toggle('active', name==='home');
+  battle.classList.toggle('active', name==='battle');
+  if(G) G.screen=name;
+}
+
+// ─── HOME SCREEN UPDATE ──────────────────────────────────────────────────────
+function updateHome(){
+  document.getElementById('homeCoinVal').textContent=G.coins;
+  document.getElementById('homeWaveNum').textContent=G.wave;
+  document.getElementById('homeStats').innerHTML=
+    `LV ${G.lv} &nbsp; WAVE ${G.wave}<br>SCORE ${G.score}`;
+  // HP/MPバー
+  const hp=G.pHp/G.pMaxHp;
+  document.getElementById('homeHpFill').style.cssText=`width:${hp*100}%;background:${hp<.3?'var(--red)':hp<.6?'#ffaa00':'var(--green)'}`;
+  document.getElementById('homeMpFill').style.width=(G.mp/G.mpMax*100)+'%';
+  document.getElementById('homeHpText').textContent=`${G.pHp}/${G.pMaxHp}`;
+  document.getElementById('homeMpText').textContent=`${G.mp}/${G.mpMax}`;
+  document.getElementById('heqHead').textContent=G.equip.head?G.equip.head.name:'—';
+  document.getElementById('heqWeapon').textContent=G.equip.weapon?G.equip.weapon.name:'—';
+  document.getElementById('heqShield').textContent=G.equip.shield?G.equip.shield.name:'—';
+  // inventory summary
+  const invList=document.getElementById('homeInvList');
+  invList.innerHTML='';
+  const counts={};
+  G.inv.forEach(id=>{counts[id]=(counts[id]||0)+1;});
+  if(Object.keys(counts).length===0){
+    invList.innerHTML='<span style="color:#444;font-size:6px">なし</span>';
+  } else {
+    Object.entries(counts).forEach(([id,n])=>{
+      const def=ITEMS[id];
+      const badge=document.createElement('div');badge.className='homeInvBadge';
+      badge.textContent=`${def.icon}${def.name}×${n}`;
+      invList.appendChild(badge);
+    });
+  }
+  renderHomeShop();
+  updatePetDisplay();
+}
+
+function openEquipDetail(){
+  const grid=document.getElementById('equipDetailGrid');
+  grid.innerHTML='';
+  const slots=[
+    {key:'head',  label:'🪖 兜'},
+    {key:'weapon',label:'⚔ 武器'},
+    {key:'shield',label:'🛡 盾'},
+  ];
+  slots.forEach(({key,label})=>{
+    const eq=G.equip[key];
+    const card=document.createElement('div');card.className='equipDetailCard';
+    if(eq){
+      card.innerHTML=`<div class="equipDetailSlot">${label}</div>
+        <div class="equipDetailName">${eq.name}</div>
+        <div class="equipDetailStat">${eq.stat}</div>`;
+    } else {
+      card.innerHTML=`<div class="equipDetailSlot">${label}</div>
+        <div class="equipDetailEmpty">未装備</div>`;
+    }
+    grid.appendChild(card);
+  });
+  document.getElementById('equipDetailPanel').classList.add('open');
+}
+function closeEquipDetail(){
+  document.getElementById('equipDetailPanel').classList.remove('open');
+}
+
+function renderHomeShop(){
+  const container=document.getElementById('shopItems');
+  container.innerHTML='';
+  SHOP_CATALOG.forEach(item=>{
+    const card=document.createElement('div');card.className='shopItemCard';
+    if(G.coins<item.price)card.classList.add('cantAfford');
+    card.innerHTML=`<div class="shopItemIcon">${item.icon}</div>
+      <div class="shopItemName">${item.name}</div>
+      <div class="shopItemDesc">${item.desc}</div>
+      <div class="shopItemPrice">🪙${item.price}</div>`;
+    card.onclick=()=>buyItem(item);
+    container.appendChild(card);
+  });
+}
+
+function buyItem(item){
+  if(G.coins<item.price){document.getElementById('homeMsg').textContent='🪙 コインが足りない！';return;}
+  if(G.inv.length>=9){document.getElementById('homeMsg').textContent='🎒 アイテムがいっぱい！(最大9個)';return;}
+  G.coins-=item.price;
+  G.inv.push(item.id);
+  document.getElementById('homeMsg').textContent=`${item.icon} ${item.name}を購入！残り🪙${G.coins}`;
+  updateHome();
+}
+
+function goToBattle(){
+  showScreen('battle');
+  spawnEnemy();
+  updateBattleHUD();
+  updateItemPanel();
+  G.phase='playerTurn';
+  setMsg('⚔ あなたのターン！行動を選んでください');
+}
+
+// ─── BATTLE HUD ──────────────────────────────────────────────────────────────
+function updateBattleHUD(){
+  const g=G,p=g.pHp/g.pMaxHp;
+  document.getElementById('hpFill').style.cssText=`width:${p*100}%;background:${p<.3?'var(--red)':p<.6?'#ffaa00':'var(--green)'}`;
+  document.getElementById('mpFill').style.width=(g.mp/g.mpMax*100)+'%';
+  document.getElementById('expFill').style.width=(g.exp/g.expNext*100)+'%';
+  document.getElementById('eHpFill').style.width=(Math.max(0,g.eHp)/g.eMaxHp*100)+'%';
+  document.getElementById('waveNum').textContent='WAVE '+g.wave;
+  document.getElementById('scoreNum').textContent=g.score+' PT';
+  document.getElementById('coinDisp').textContent='🪙 '+g.coins;
+  document.getElementById('lvDisp').textContent='LV '+g.lv;
+  const si={poison:'🟢',stun:'💫',burn:'🔥'};
+  document.getElementById('playerStatus').textContent=g.pSt.map(s=>si[s]||'').join('');
+  document.getElementById('enemyStatus').textContent=g.eSt.map(s=>si[s]||'').join('');
+  const effMagCost=Math.max(1, G.magCost-getEquipMagCostBonus());
+  document.getElementById('btnMag').innerHTML=`✨<br>MAGIC<br><span style="color:#8888cc;font-size:5px">MP${effMagCost}</span>`;
+  const dr=Math.round(getTotalDodge()*100);
+  document.getElementById('btnDdg').innerHTML=`💨<br>DODGE<br><span style="color:#ffcc88;font-size:5px">${dr}%</span>`;
+  document.getElementById('eqHead').textContent=g.equip.head?g.equip.head.name:'—';
+  document.getElementById('eqWeapon').textContent=g.equip.weapon?g.equip.weapon.name:'—';
+  document.getElementById('eqShield').textContent=g.equip.shield?g.equip.shield.name:'—';
+  redrawSprites();
+}
+
+// ─── SPAWN ENEMY ─────────────────────────────────────────────────────────────
+function spawnEnemy(){
+  let idx;
+  if(G.wave>=15)       idx=5;  // 魔王
+  else if(G.wave>=13)  idx=12; // フェニックス
+  else if(G.wave>=12)  idx=11; // リッチ
+  else if(G.wave>=10)  idx=10; // ヴァンパイア
+  else if(G.wave>=9)   idx=9;  // トロール
+  else if(G.wave>=8)   idx=8;  // ダークエルフ
+  else if(G.wave>=6)   idx=7;  // ゾンビ
+  else if(G.wave>=4)   idx=6;  // ウルフ
+  else if(G.wave>=3)   idx=4;  // ドラゴン→スケルトン
+  else if(G.wave>=2)   idx=3;  // オーク→ゴブリン
+  else                 idx=0;  // スライム
+
+  // WAVEスケジュール修正
+  if(G.wave===2)  idx=1; // ゴブリン
+  if(G.wave===3)  idx=2; // スケルトン
+  if(G.wave===4)  idx=6; // ウルフ
+  if(G.wave===5)  idx=3; // オーク戦士
+  if(G.wave>=6&&G.wave<=7) idx=7; // ゾンビ
+  if(G.wave>=8&&G.wave<=8) idx=8; // ダークエルフ
+  if(G.wave>=9&&G.wave<=9) idx=4; // ドラゴン
+  if(G.wave>=10&&G.wave<=10) idx=9;  // トロール
+  if(G.wave>=11&&G.wave<=11) idx=10; // ヴァンパイア
+  if(G.wave>=12&&G.wave<=12) idx=11; // リッチ
+  if(G.wave>=13&&G.wave<=14) idx=12; // フェニックス
+  if(G.wave>=15) idx=5; // 魔王
+
+  // WAVE%4===0でたまに1段階上（魔王は除く）
+  if(G.wave%4===0 && idx<5 && idx!==5) idx=Math.min(idx+1,12);
+
+  G.eTypeIdx=idx;
+  G.eHp=G.eMaxHp=Math.round((60+G.wave*18)*E_HP[G.eTypeIdx]);
+  G.eSt=[];
+  G.enemyRevived=false; // フェニックス復活フラグ
+}
+
+// ─── COMBAT ──────────────────────────────────────────────────────────────────
+async function doAction(act){
+  if(G.phase!=='playerTurn')return;
+  if(G.pSt.includes('stun')){
+    G.pSt=G.pSt.filter(s=>s!=='stun');setMsg('💫 スタンで行動不能！');
+    G.guarding=false;G.counterReady=false;G.dodgeReady=false;
+    await sleep(800);await enemyTurn();return;
+  }
+  G.phase='acting';G.guarding=false;G.counterReady=false;
+  let msgs=[];
+
+  if(act==='atk'){
+    const base=getAtk();const crit=Math.random()<G.critRate;
+    let d=rand(base-3,base+6);if(crit)d=Math.floor(d*1.9);
+    let d2=0;if(G.hasDouble&&Math.random()<.25)d2=rand(Math.floor(base*.6),base);
+    if(G.dodgeReady){d=Math.floor(d*1.4);msgs.push('💨 カウンター！');}
+    G.dodgeReady=false;
+    if(G.heroMode){d=d*2;msgs.push('🦸 英雄モード！');G.heroMode=false;}
+    const total=d+d2;G.eHp-=total;
+    if(G.equip.weapon?.burnChance&&Math.random()<G.equip.weapon.burnChance&&!G.eSt.includes('burn')){G.eSt.push('burn');msgs.push('炎上！🔥');}
+    if(G.equip.weapon?.stunChance&&Math.random()<G.equip.weapon.stunChance&&!G.eSt.includes('stun')){G.eSt.push('stun');msgs.push('スタン！💫');}
+    if(G.equip.weapon?.poisonChance&&Math.random()<G.equip.weapon.poisonChance&&!G.eSt.includes('poison')){G.eSt.push('poison');msgs.push('毒！☠');}
+    if(G.equip.head?.headPoisonAtk&&Math.random()<.05&&!G.eSt.includes('poison')){G.eSt.push('poison');msgs.push('兜毒！☠');}
+    if(G.hasPoisonAtk&&Math.random()<.25&&!G.eSt.includes('poison')){G.eSt.push('poison');msgs.push('毒付与！');}
+    if(G.hasDrain){healP(G,6);showFloat('+6 吸収','#44ff88',false);}
+    G.atkBuff=0;
+    // ウルフ回避チェック
+    if(G.wolfDodgeNext){
+      G.wolfDodgeNext=false;
+      showFloat('DODGE!💨','#ffcc44',true);
+      msgs.unshift('💨 ウルフが回避した！攻撃がミス！');
+      setMsg(msgs.join(' '));updateBattleHUD();
+      await sleep(650);
+      await enemyTurn();return;
+    }
+    G.heroState='atk';redrawSprites();
+    await sleep(150);flashEnemy();
+    if(crit) SND.sfxCrit(); else SND.sfxAttack();
+    showFloat((crit?'CRIT! ':'')+'-'+total,'#ffdd44',true);
+    msgs.unshift(`⚔ ${d2?'連撃':'アタック'}！${total}ダメ！`+(crit?' CRITICAL!':''));
+  } else if(act==='mag'){
+    const effMagCost=Math.max(1, G.magCost-getEquipMagCostBonus());
+    if(G.mp<effMagCost){setMsg('✨ MPが足りない！');G.phase='playerTurn';return;}
+    G.mp-=effMagCost;G.dodgeReady=false;
+    const magMult=getEquipMagMult();
+    const d=Math.round(rand(Math.floor(getAtk()*1.6),Math.floor(getAtk()*2.2))*magMult);
+    G.eHp-=d;
+    G.heroState='atk';redrawSprites();
+    await sleep(150);flashEnemy();flashEnemy();
+    SND.sfxMagic();
+    showFloat('MAGIC! -'+d,'#cc44ff',true);msgs.push(`✨ 魔法！${d}ダメ！`);
+    if(Math.random()<.3&&!G.eSt.includes('burn')){G.eSt.push('burn');msgs.push('炎上！🔥');}
+  } else if(act==='grd'){
+    G.guarding=true;G.counterReady=G.hasCounter;G.dodgeReady=false;
+    msgs.push('🛡 ガード！'+(G.hasCounter?' カウンター準備！':''));
+    SND.sfxGuard();
+    showFloat('GUARD!','#44aaff',false);G.heroState='guard';redrawSprites();
+  } else if(act==='ddg'){
+    G.dodgeReady=false;G.guarding=false;
+    if(Math.random()<getTotalDodge()){
+      G.dodgeReady=true;msgs.push('💨 回避成功！次の攻撃にカウンターボーナス！');
+      SND.sfxDodge();
+      showFloat('DODGE!','#ffcc00',false);
+      const ps=document.getElementById('playerSprite');
+      ps.style.transition='left .12s';ps.style.left='70px';
+      setTimeout(()=>{ps.style.transition='left .2s';ps.style.left='55px';},200);
+      setMsg(msgs.join(' '));updateBattleHUD();
+      await sleep(600);await enemyTurnDodged();return;
+    } else {
+      msgs.push('💨 回避失敗！');showFloat('MISS...','#aaa',false);
+    }
+  }
+
+  setMsg(msgs.join(' '));updateBattleHUD();
+  await sleep(650);
+  if(G.eHp<=0){await waveVictory();return;}
+  await sleep(250);G.heroState='idle';redrawSprites();
+  await enemyTurn();
+}
+
+async function enemyTurnDodged(){
+  G.phase='enemyTurn';
+
+  // 敵スタンチェック
+  if(G.eSt.includes('stun')){
+    G.eSt=G.eSt.filter(s=>s!=='stun');
+    setMsg('💫 敵はスタンで動けない！');
+    await sleep(800);
+    triggerPetAction();
+    G.mp=Math.min(G.mpMax,G.mp+5);
+    updateBattleHUD();G.phase='playerTurn';
+    setMsg('⚔ あなたのターン！行動を選んでください');
+    return;
+  }
+
+  setMsg('👹 敵の攻撃...しかし空振り！');
+  await sleep(600);await applyDots();
+  if(G.eHp<=0){await waveVictory();return;}
+  if(G.hasRegen){healP(G,5);showFloat('+5 再生','#44ff88',false);}
+  if(G.regenTurns>0){healP(G,5);showFloat('+5🍞','#ffcc88',false);G.regenTurns--;if(G.regenTurns===0)G.pSt=G.pSt.filter(s=>s!=='regen');}
+  const ec=document.getElementById('enemySprite');
+  ec.style.transform='translateX(-12px)';setTimeout(()=>{ec.style.transform='';},300);
+  showFloat('DODGE!','#ffcc00',false);updateBattleHUD();
+  await sleep(700);
+  G.mp=Math.min(G.mpMax,G.mp+5);
+  updateBattleHUD();G.phase='playerTurn';
+  setMsg('💨 回避成功！⚔ 次は反撃チャンス！');
+}
+
+async function applyDots(){
+  let ms=[];
+  // プレイヤーの状態異常ダメージ
+  if(G.pSt.includes('poison')){
+    const d=rand(4,8);G.pHp=Math.max(0,G.pHp-d);showFloat('-'+d+' 毒','#44ff44',false);ms.push('自毒'+d);
+  }
+  if(G.pSt.includes('burn')){
+    const d=rand(5,10);G.pHp=Math.max(0,G.pHp-d);showFloat('-'+d+' 炎','#ff6600',false);ms.push('自炎'+d);
+  }
+  if(ms.length){setMsg('🟢 状態異常ダメ！'+ms.join(' '));updateBattleHUD();await sleep(400);}
+  if(G.pHp<=0){await gameOver();return;}
+  ms=[];
+  // 敵の状態異常ダメージ
+  if(G.eSt.includes('poison')){
+    // ゾンビは毒無効
+    if(G.eTypeIdx===7){
+      G.eSt=G.eSt.filter(s=>s!=='poison');
+      showFloat('毒無効🧟','#88ff88',true);
+    } else {
+    const d=rand(6,10);G.eHp-=d;showFloat('-'+d+' 毒','#44ff44',true);ms.push('毒'+d);
+    // 即死判定（基本5% + 装備ボーナス）
+    const ikChance = 0.05 + (G.equip.head?.ikBonus||0) + (G.equip.weapon?.ikBonus||0) + (G.equip.shield?.ikBonus||0);
+    if(Math.random()<ikChance){
+      G.eHp=0;showFloat('💀 即死！','#ff44ff',true);ms.push('即死！');
+    }
+  }
+  }
+  if(G.eSt.includes('burn')){const d=rand(8,14);G.eHp-=d;showFloat('-'+d+' 炎','#ff6600',true);ms.push('炎'+d);}
+  if(ms.length){setMsg('🟢 状態異常 '+ms.join(' ')+' ダメ！');updateBattleHUD();await sleep(500);}
+}
+
+async function enemyTurn(){
+  G.phase='enemyTurn';
+
+  // 敵スタンチェック
+  if(G.eSt.includes('stun')){
+    G.eSt=G.eSt.filter(s=>s!=='stun');
+    setMsg('💫 敵はスタンで動けない！');
+    await sleep(800);
+    triggerPetAction();
+    G.mp=Math.min(G.mpMax,G.mp+5);
+    updateBattleHUD();G.phase='playerTurn';
+    setMsg('⚔ あなたのターン！行動を選んでください');
+    return;
+  }
+
+  setMsg('👹 敵のターン...');await sleep(600);
+  // 状態異常10%自然回復
+  if(G.pSt.length>0){
+    G.pSt=G.pSt.filter(s=>{
+      if(Math.random()<.10){showFloat(s+'回復✨','#aaaaaa',false);return false;}
+      return true;
+    });
+  }
+  await applyDots();
+  if(G.eHp<=0){await waveVictory();return;}
+  if(G.hasRegen){healP(G,5);showFloat('+5 再生','#44ff88',false);}
+  if(G.regenTurns>0){healP(G,5);showFloat('+5🍞','#ffcc88',false);G.regenTurns--;if(G.regenTurns===0)G.pSt=G.pSt.filter(s=>s!=='regen');}
+  // 魔王の杖MP再生
+  if(G.equip.weapon?.mpRegen){G.mp=Math.min(G.mpMax,G.mp+(G.equip.weapon.mpRegen));showFloat(`+${G.equip.weapon.mpRegen}MP`,'#8844ff',false);}
+  // ゾンビ自己回復
+  if(G.eTypeIdx===7){G.eHp=Math.min(G.eMaxHp,G.eHp+10);showFloat('+10🧟','#88ff88',true);}
+  // ウルフ回避判定（プレイヤーの攻撃を20%で回避 → 敵ターン開始時に次の攻撃をミスにするフラグ）
+  const wolfDodge = G.eTypeIdx===6 && Math.random()<.20;
+  if(wolfDodge){ G.wolfDodgeNext=true; } else { G.wolfDodgeNext=false; }
+  const isSpec=Math.random()<.10;
+  let eDmg=Math.round((rand(8,14)+G.wave*2)*(isSpec?1.7:1)*E_ATK[G.eTypeIdx]);
+  const def=getEquipDef();eDmg=Math.max(1,eDmg-def);
+  // 魔法障壁：炎上ダメ軽減（isSpecかつ敵がburn系の場合）
+  if(G.equip.shield?.magBarrier&&G.eSt.includes('burn')){eDmg=Math.floor(eDmg*(1-G.equip.shield.magBarrier));}
+  if(G.equip.shield?.reflect&&Math.random()<G.equip.shield.reflect){
+    const ref=Math.round(eDmg*.3);G.eHp-=ref;eDmg=Math.max(1,eDmg-ref);showFloat('反射! -'+ref,'#ccddff',true);
+  }
+  // 毒霧の小盾：被弾時に毒反射
+  if(G.equip.shield?.poisonReflect&&Math.random()<G.equip.shield.poisonReflect&&!G.eSt.includes('poison')){
+    G.eSt.push('poison');showFloat('毒反射！☠','#44cc44',true);
+  }
+  // 鉄壁の石
+  if(G.ironWall>0){
+    G.ironWall--;
+    showFloat('WALL!🪨 完全防御！','#aaaaaa',false);
+    setMsg(`🪨 鉄壁の石が発動！攻撃を完全に防いだ！（残り${G.ironWall}ターン）`);
+    updateBattleHUD();await sleep(800);
+    triggerPetAction();G.mp=Math.min(G.mpMax,G.mp+5);updateBattleHUD();G.phase='playerTurn';setMsg('⚔ あなたのターン！行動を選んでください');return;
+  }
+  const reduc=G.guarding?G.guardRate:0;eDmg=Math.floor(eDmg*(1-reduc));
+  const gn=G.guarding?' (ガード軽減!)':'';
+  if(G.guarding&&G.counterReady){
+    const cd=rand(18,30);G.eHp-=cd;flashEnemy();showFloat('COUNTER! -'+cd,'#ffaa00',true);
+    setMsg(`でも🛡カウンター！敵${cd}ダメ！ あなた${eDmg}ダメ${gn}`);
+  } else {
+    setMsg(`${isSpec?'💥 強撃':'👊 攻撃'}！あなたに${eDmg}ダメ${gn}${def>0?' (DEF-'+def+')':''}`);
+  }
+  G.guarding=false;G.counterReady=false;
+  await sleep(300);flashPlayer();showFloat('-'+eDmg,'#ff4455',false);
+  SND.sfxHurt();
+  G.pHp=Math.max(0,G.pHp-eDmg);
+  // ヴァンパイア：与ダメの20%吸収
+  if(G.eTypeIdx===10&&eDmg>0){
+    const drain=Math.max(1,Math.round(eDmg*.2));
+    G.eHp=Math.min(G.eMaxHp,G.eHp+drain);
+    showFloat('+'+drain+'🩸','#ff4488',true);
+  }
+  const sp=E_SP[G.eTypeIdx];
+  if(isSpec&&sp!=='none'){
+    const st=sp==='all'?['poison','burn','stun'][rand(0,2)]:sp;
+    // 石像のブロック判定
+    if(st&&!G.pSt.includes(st)){
+      const block=getPetPassive('blockChance');
+      if(Math.random()>=block) G.pSt.push(st);
+      else { showFloat('BLOCK!🛡','#aaaaaa',false); }
+    }
+  }
+  updateBattleHUD();await sleep(700);
+  if(G.pHp<=0){await gameOver();return;}
+  G.mp=Math.min(G.mpMax,G.mp+5);G.heroState='idle';redrawSprites();
+  // ペット発動
+  triggerPetAction();
+  updateBattleHUD();G.phase='playerTurn';setMsg('⚔ あなたのターン！行動を選んでください');
+}
+
+// ─── WAVE VICTORY ────────────────────────────────────────────────────────────
+async function waveVictory(){
+  G.eHp=0;updateBattleHUD();
+  // フェニックス復活チェック
+  if(G.eTypeIdx===12&&!G.enemyRevived){
+    G.enemyRevived=true;
+    G.eHp=Math.round(G.eMaxHp*.5);
+    showFloat('🔥 復活！','#ff8800',true);
+    setMsg('🔥 フェニックスが復活した！HP50%で蘇る！');
+    updateBattleHUD();await sleep(1200);
+    await enemyTurn();return;
+  }
+  // Coin drop
+  const coinBase=E_COIN[G.eTypeIdx];
+  const coinBonus=getPetPassive('coinBonus');
+  const coinDrop=Math.round(rand(coinBase,Math.round(coinBase*1.5))*(1+coinBonus));
+  G.coins+=coinDrop;
+  const pts=120*G.wave+G.lv*20;G.score+=pts;
+  SND.sfxWaveClear();
+  showFloat('🪙+'+coinDrop,'#ffe066',true);
+  setMsg(`🏆 WAVE ${G.wave} クリア！ +${pts}pt 🪙+${coinDrop}`);
+  updateBattleHUD();await sleep(1400);
+
+  // EXP (player + pet)
+  let eg=G.wave===1?40:G.wave===2?38:30+G.wave*5;
+  G.exp+=eg; givePetExp(eg);
+  SND.sfxCoin();setMsg(`✨ EXP+${eg}！`);updateBattleHUD();await sleep(700);
+  while(G.exp>=G.expNext){G.exp-=G.expNext;G.lv++;G.expNext=Math.round(G.expNext*1.5);await doLevelUp();}
+
+  G.wave++;
+
+  // 孵化チャレンジ
+  await tryPetHatch();
+  // Item drop
+  if(Math.random()<.35){
+    const drop=['potion','ether','antidote'][rand(0,2)];
+    G.inv.push(drop);updateItemPanel();
+    setMsg(`🎁 ${ITEMS[drop].icon}${ITEMS[drop].name}をドロップ！`);await sleep(900);
+  } else if(Math.random()<.05){
+    G.inv.push('hipotion');updateItemPanel();
+    setMsg(`🎁 💊ハイポーションをドロップ！`);await sleep(900);
+  }
+  // Equipment shop
+  await openEqShop();
+
+  // Return to home for shopping
+  setMsg('🏠 ホームに戻る...');
+  showScreen('home');
+  updateHome();
+}
+
+// ─── LEVEL UP ────────────────────────────────────────────────────────────────
+async function doLevelUp(){
+  SND.sfxLevelUp();
+  healP(G,50);
+  setMsg(`🌟 LEVEL UP! LV${G.lv}！ HP+50回復！`);await sleep(500);
+  const avail=SKILLS.filter(s=>!G.learned.includes(s.id));
+  if(!avail.length)return;
+  const pool=[...avail];const picks=[];
+  while(picks.length<2&&pool.length)picks.push(pool.splice(rand(0,pool.length-1),1)[0]);
+  await showSkillPicker(picks);
+}
+function showSkillPicker(picks){
+  return new Promise(resolve=>{
+    const panel=document.getElementById('skillUpPanel'),grid=document.getElementById('skillGrid');
+    grid.innerHTML='';
+    picks.forEach(sk=>{
+      const card=document.createElement('div');card.className='skillCard';
+      card.innerHTML=`<div class="skillCardTitle">${sk.name}</div><div class="skillCardDesc">${sk.desc}</div>`;
+      card.onclick=()=>{sk.apply(G);G.learned.push(sk.id);panel.classList.remove('open');updateBattleHUD();resolve();};
+      grid.appendChild(card);
+    });
+    panel.classList.add('open');
+  });
+}
+
+// ─── EQUIPMENT SHOP (post-wave) ───────────────────────────────────────────────
+// ─── EQUIPMENT EVOLUTION ─────────────────────────────────────────────────────
+function evolveEquip(eq){
+  const evolved = Object.assign({}, eq);
+  evolved.id = eq.id + '_evo';
+  evolved.name = '★' + eq.name;
+  evolved.evolved = true;
+  if(evolved.atk)          evolved.atk          += rand(2,4);
+  if(evolved.def)          evolved.def          += rand(1,3);
+  if(evolved.burnChance)   evolved.burnChance    = Math.min(.8,  evolved.burnChance   + .08);
+  if(evolved.stunChance)   evolved.stunChance    = Math.min(.6,  evolved.stunChance   + .08);
+  if(evolved.poisonChance) evolved.poisonChance  = Math.min(.7,  evolved.poisonChance + .10);
+  if(evolved.dodgeBonus)   evolved.dodgeBonus    = Math.min(.5,  evolved.dodgeBonus   + .05);
+  if(evolved.magMult)      evolved.magMult       = Math.min(1.0, evolved.magMult      + .05);
+  if(evolved.ikBonus)      evolved.ikBonus       += .02;
+  if(evolved.mpRegen)      evolved.mpRegen       += 1;
+  if(evolved.magCostBonus) evolved.magCostBonus  += 2;
+  if(evolved.atkBonus)     evolved.atkBonus      += 2;
+  if(evolved.dodgeBonus && !evolved.def) evolved.dodgeBonus = Math.min(.5, evolved.dodgeBonus + .05);
+
+  // stat文字列を実際の数値で再生成
+  const parts = [];
+  if(evolved.atk)          parts.push('ATK+'  + evolved.atk);
+  if(evolved.def)          parts.push('DEF+'  + evolved.def);
+  if(evolved.atkBonus)     parts.push('ATK+'  + evolved.atkBonus + '(兜)');
+  if(evolved.magMult)      parts.push('魔法ダメ+' + Math.round(evolved.magMult*100) + '%');
+  if(evolved.magCostBonus) parts.push('魔法コスト-' + evolved.magCostBonus);
+  if(evolved.dodgeBonus)   parts.push('DODGE+' + Math.round(evolved.dodgeBonus*100) + '%');
+  if(evolved.burnChance)   parts.push('炎付与' + Math.round(evolved.burnChance*100) + '%');
+  if(evolved.stunChance)   parts.push('スタン' + Math.round(evolved.stunChance*100) + '%');
+  if(evolved.poisonChance) parts.push('毒付与' + Math.round(evolved.poisonChance*100) + '%');
+  if(evolved.ikBonus)      parts.push('即死+'  + Math.round(evolved.ikBonus*100) + '%');
+  if(evolved.mpRegen)      parts.push('MP再生+' + evolved.mpRegen);
+  if(evolved.mpBonus)      parts.push('MP+' + evolved.mpBonus);
+  if(evolved.reflect)      parts.push('反射' + Math.round(evolved.reflect*100) + '%');
+  if(evolved.magBarrier)   parts.push('炎上軽減' + Math.round(evolved.magBarrier*100) + '%');
+  evolved.stat = parts.join(' ') + ' ✨';
+  return evolved;
+}
+
+function openEqShop(){
+  return new Promise(resolve=>{
+    const panel=document.getElementById('eqShopPanel'),grid=document.getElementById('eqShopGrid');
+    grid.innerHTML='';
+
+    // 現在の装備を表示
+    const currentDiv=document.getElementById('eqShopCurrent');
+    currentDiv.innerHTML='';
+    const slotLabels={head:'🪖 兜',weapon:'⚔ 武器',shield:'🛡 盾'};
+    ['head','weapon','shield'].forEach(slot=>{
+      const eq=G.equip[slot];
+      const div=document.createElement('div');div.className='eqShopCurrentSlot';
+      div.innerHTML=`<div class="csLabel">${slotLabels[slot]}</div>
+        <div class="csName">${eq?eq.name:'未装備'}</div>
+        <div class="csStat">${eq?eq.stat:'—'}</div>`;
+      currentDiv.appendChild(div);
+    });
+    const offers=[];
+    ['head','weapon','shield'].forEach(slot=>{
+      const pool=EQUIP_POOL[slot].filter(e=>e.minWave<=G.wave);
+      if(!pool.length) return;
+      let picked=pool[rand(0,pool.length-1)];
+      // 現在装備中と同じ装備が選ばれた場合、5%で進化版に差し替え
+      if(G.equip[slot]?.id===picked.id && Math.random()<.05){
+        picked=evolveEquip(picked);
+      }
+      offers.push(picked);
+    });
+    if(!offers.length){resolve();return;}
+    offers.forEach(eq=>{
+      const card=document.createElement('div');card.className='eqCard';
+      if(G.equip[eq.slot]?.id===eq.id||G.equip[eq.slot]?.id===eq.id.replace('_evo',''))card.classList.add('equipped');
+      if(eq.evolved)card.style.cssText='border-color:#ffe066;background:#1a1500;';
+      const sl={head:'🪖 兜',weapon:'⚔ 武器',shield:'🛡 盾'}[eq.slot];
+      card.innerHTML=`<div class="eqCardSlot">${sl}</div>
+        <div class="eqCardName">${eq.name}</div>
+        <div class="eqCardStat">${eq.stat}</div>
+        ${eq.evolved?'<div style="color:var(--gold);font-size:5px">✨ 進化！</div>':''}
+        ${G.equip[eq.slot]?.id===eq.id?'<div style="color:var(--green);font-size:5px">装備中</div>':''}`;
+      card.onclick=()=>{
+        const old=G.equip[eq.slot];
+        // 旧装備のmpBonusを戻す
+        if(old?.mpBonus){G.mpMax-=old.mpBonus;G.mp=Math.min(G.mpMax,G.mp);}
+        G.equip[eq.slot]=eq;
+        // 新装備のmpBonusを適用
+        if(eq.mpBonus){G.mpMax+=eq.mpBonus;G.mp=Math.min(G.mpMax,G.mp+eq.mpBonus);}
+        panel.classList.remove('open');updateBattleHUD();resolve();
+      };
+      grid.appendChild(card);
+    });
+    document.getElementById('eqShopSkip').onclick=()=>{panel.classList.remove('open');resolve();};
+    panel.classList.add('open');
+  });
+}
+function closeEqShop(){document.getElementById('eqShopPanel').classList.remove('open');}
+
+// ─── GAME OVER ───────────────────────────────────────────────────────────────
+async function gameOver(){
+  G.phase='idle';SND.sfxGameOver();SND.stopBGM();setMsg('💀 GAME OVER...');await sleep(800);
+  document.getElementById('ovTitle').textContent='GAME OVER';
+  document.getElementById('ovBody').innerHTML=`SCORE: ${G.score}<br>WAVE: ${G.wave}<br>LV: ${G.lv}<br>🪙 ${G.coins}<br><br>もう一度挑戦しよう！`;
+  document.getElementById('ovBtn').textContent='▶ RETRY';
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+// ─── ITEMS ───────────────────────────────────────────────────────────────────
+function toggleItems(){
+  if(G.phase!=='playerTurn'&&!G.itemOpen)return;
+  G.itemOpen=!G.itemOpen;
+  document.getElementById('itemPanel').classList.toggle('open',G.itemOpen);
+  if(G.itemOpen)updateItemPanel();
+}
+function updateItemPanel(){
+  const p=document.getElementById('itemPanel');
+  [...p.querySelectorAll('.itemBtn')].forEach(b=>b.remove());
+  for(let i=0;i<6;i++){
+    const btn=document.createElement('div');btn.className='itemBtn';
+    const id=G.inv[i];
+    if(id){
+      const def=ITEMS[id];
+      btn.innerHTML=`${def.icon}<br>${def.name}<br><span style="font-size:5px;color:#88ffcc">${def.desc}</span>`;
+      btn.onclick=(idx=>()=>{
+        if(G.phase!=='playerTurn')return;
+        const iid=G.inv[idx];if(!iid)return;
+        G.phase='acting';const result=ITEMS[iid].use(G);
+        G.inv.splice(idx,1);updateBattleHUD();updateItemPanel();toggleItems();
+        setMsg('🎒 '+result);
+        setTimeout(async()=>{await sleep(500);await enemyTurn();},100);
+      })(i);
+    } else {btn.classList.add('empty');btn.innerHTML='—<br>empty';}
+    p.insertBefore(btn,document.getElementById('closeItems'));
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 8-BIT SOUND ENGINE (Web Audio API)
+// ─────────────────────────────────────────────────────────────────────────────
+const SND = (() => {
+  let ctx = null;
+  let bgmNodes = []; // currently playing BGM oscillators/intervals
+  let bgmInterval = null;
+  let muted = false;
+
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  // Play a single beep: type='square'|'sawtooth'|'triangle', freq Hz, dur sec, vol 0-1, delay sec
+  function beep(freq, dur, vol=0.18, type='square', delay=0) {
+    if (muted) return;
+    const c = getCtx();
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = type;
+    o.frequency.setValueAtTime(freq, c.currentTime + delay);
+    g.gain.setValueAtTime(0, c.currentTime + delay);
+    g.gain.linearRampToValueAtTime(vol, c.currentTime + delay + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+    o.start(c.currentTime + delay);
+    o.stop(c.currentTime + delay + dur + 0.05);
+  }
+
+  // Noise burst (for hit SFX)
+  function noise(dur, vol=0.12, delay=0) {
+    if (muted) return;
+    const c = getCtx();
+    const bufSize = c.sampleRate * dur;
+    const buf = c.createBuffer(1, bufSize, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const g = c.createGain();
+    src.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(vol, c.currentTime + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+    src.start(c.currentTime + delay);
+    src.stop(c.currentTime + delay + dur + 0.05);
+  }
+
+  // ── SFX ──────────────────────────────────────────────────────────────────
+  function sfxAttack() {
+    beep(220, 0.04, 0.2, 'square', 0);
+    beep(440, 0.06, 0.25, 'square', 0.03);
+    beep(330, 0.05, 0.15, 'square', 0.08);
+  }
+
+  function sfxMagic() {
+    [0,1,2,3,4].forEach(i => {
+      const freq = 300 + i * 120;
+      beep(freq, 0.08, 0.15, 'triangle', i * 0.055);
+    });
+    beep(900, 0.15, 0.2, 'triangle', 0.25);
+  }
+
+  function sfxHurt() {
+    noise(0.08, 0.18, 0);
+    beep(180, 0.1, 0.2, 'sawtooth', 0.03);
+    beep(120, 0.08, 0.15, 'sawtooth', 0.1);
+  }
+
+  function sfxLevelUp() {
+    const melody = [262,330,392,523,659,784];
+    melody.forEach((f,i) => beep(f, 0.1, 0.2, 'square', i * 0.08));
+    // harmony
+    const harm = [330,415,494,659,831,988];
+    harm.forEach((f,i) => beep(f, 0.1, 0.1, 'triangle', i * 0.08));
+  }
+
+  function sfxWaveClear() {
+    const notes = [392,523,659,784,1047];
+    notes.forEach((f,i) => beep(f, 0.12, 0.22, 'square', i * 0.1));
+    beep(1047, 0.3, 0.25, 'square', 0.55);
+  }
+
+  function sfxCoin() {
+    beep(880, 0.05, 0.18, 'square', 0);
+    beep(1100, 0.07, 0.18, 'square', 0.06);
+  }
+
+  function sfxCrit() {
+    beep(150, 0.03, 0.25, 'sawtooth', 0);
+    noise(0.05, 0.2, 0.02);
+    beep(600, 0.08, 0.22, 'square', 0.05);
+    beep(800, 0.1, 0.2, 'square', 0.1);
+  }
+
+  function sfxGuard() {
+    beep(440, 0.05, 0.15, 'triangle', 0);
+    beep(550, 0.07, 0.15, 'triangle', 0.04);
+  }
+
+  function sfxDodge() {
+    beep(660, 0.04, 0.15, 'square', 0);
+    beep(880, 0.04, 0.12, 'square', 0.05);
+    beep(1100, 0.06, 0.1, 'square', 0.1);
+  }
+
+  function sfxGameOver() {
+    const notes = [392,330,262,196];
+    notes.forEach((f,i) => beep(f, 0.25, 0.22, 'sawtooth', i * 0.22));
+    beep(131, 0.6, 0.25, 'sawtooth', 0.95);
+  }
+
+  function sfxPetHatch() {
+    // 孵化: magical ascending arpeggio
+    [262,330,392,523,659,784,1047].forEach((f,i)=>beep(f,.08,.18,'triangle',i*.07));
+    beep(1047,.3,.22,'square',.55);
+    [523,659,784].forEach((f,i)=>beep(f,.1,.12,'triangle',.6+i*.06));
+  }
+
+  function sfxPetBattle() {
+    beep(440,.04,.14,'square',0);
+    beep(330,.05,.12,'sawtooth',.04);
+  }
+
+  function sfxPetHeal() {
+    beep(660,.06,.12,'triangle',0);
+    beep(880,.08,.14,'triangle',.05);
+  }
+
+  // ── BGM ──────────────────────────────────────────────────────────────────
+  // Battle BGM: looping 8-bit melody using a step sequencer
+  const BATTLE_MELODY = [
+    // [freq, dur, vol, type]
+    // フレーズA
+    [330,0.18,0.13,'square'],[330,0.18,0.13,'square'],[392,0.18,0.13,'square'],
+    [440,0.27,0.14,'square'],[0,0.09,0,'square'],
+    [440,0.18,0.13,'square'],[392,0.18,0.12,'square'],[330,0.27,0.13,'square'],
+    [0,0.09,0,'square'],
+    // フレーズB
+    [294,0.18,0.12,'square'],[330,0.18,0.12,'square'],[392,0.27,0.13,'square'],
+    [0,0.09,0,'square'],
+    [392,0.18,0.13,'square'],[440,0.18,0.13,'square'],[494,0.18,0.14,'square'],
+    [440,0.36,0.14,'square'],[0,0.18,0,'square'],
+  ];
+  const BATTLE_BASS = [
+    [131,0.36,0.07,'sawtooth'],[165,0.36,0.07,'sawtooth'],
+    [147,0.36,0.07,'sawtooth'],[131,0.36,0.07,'sawtooth'],
+    [110,0.36,0.06,'sawtooth'],[131,0.36,0.06,'sawtooth'],
+    [147,0.72,0.07,'sawtooth'],[0,0.36,0,'sawtooth'],
+  ];
+
+  let bgmStep = 0, bassStep = 0;
+  let bgmTime = 0, bassTime = 0;
+  let bgmTimer = null;
+
+  function scheduleBGM() {
+    if (muted || !ctx) return;
+    const lookahead = 0.1;
+    const scheduleWindow = 0.5;
+    const now = ctx.currentTime;
+
+    // schedule melody notes ahead
+    while (bgmTime < now + scheduleWindow) {
+      const [f,d,v,t] = BATTLE_MELODY[bgmStep % BATTLE_MELODY.length];
+      if (f > 0) beep(f, d * 0.85, v, t, Math.max(0, bgmTime - now));
+      bgmTime += d;
+      bgmStep++;
+    }
+    while (bassTime < now + scheduleWindow) {
+      const [f,d,v,t] = BATTLE_BASS[bassStep % BATTLE_BASS.length];
+      if (f > 0) beep(f, d * 0.7, v, t, Math.max(0, bassTime - now));
+      bassTime += d;
+      bassStep++;
+    }
+  }
+
+  function startBGM() {
+    if (muted) return;
+    stopBGM();
+    getCtx();
+    bgmTime = ctx.currentTime + 0.05;
+    bassTime = ctx.currentTime + 0.05;
+    bgmStep = 0; bassStep = 0;
+    scheduleBGM();
+    bgmTimer = setInterval(scheduleBGM, 200);
+  }
+
+  function stopBGM() {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    if (muted) stopBGM();
+    else startBGM();
+    return muted;
+  }
+
+  return { sfxAttack, sfxMagic, sfxHurt, sfxLevelUp, sfxWaveClear, sfxCoin,
+           sfxCrit, sfxGuard, sfxDodge, sfxGameOver,
+           sfxPetHatch, sfxPetBattle, sfxPetHeal,
+           startBGM, stopBGM, toggleMute, init(){ getCtx(); } };
+})();
+
+// ─── PET SYSTEM ──────────────────────────────────────────────────────────────
+function updatePetDisplay(){
+  const pet=G.pet;
+  const petCanvas=document.getElementById('petSprite');
+  const infoEl=document.getElementById('homePetInfo');
+  if(!pet.hatched){
+    drawEgg(petCanvas);
+    infoEl.textContent='🥚 卵を持っている';
+  } else {
+    drawPet(petCanvas, pet.def, pet.lv);
+    const effect=pet.lv>=10 ? pet.def.lv10.desc : pet.lv>=5 ? pet.def.lv5.desc : pet.def.lv1.desc;
+    infoEl.innerHTML=`${pet.def.name} LV${pet.lv} [${['戦闘','回復','バフ','特殊'][['battle','heal','buff','special'].indexOf(pet.def.type)]}]<br><span style="color:#aaa">${effect}</span>`;
+  }
+  // Apply passive buffs
+  applyPetPassives();
+}
+
+function applyPetPassives(){
+  const pet=G.pet;
+  if(!pet.hatched||!pet.def) return;
+  const lvData=pet.lv>=10?pet.def.lv10:pet.lv>=5?pet.def.lv5:pet.def.lv1;
+  if(!lvData.passive) return;
+  // passives are read at point of use (critRate, magMult, coinBonus, blockChance)
+  // they don't modify G directly to avoid stacking
+}
+
+function getPetPassive(key){
+  const pet=G.pet;
+  if(!pet.hatched||!pet.def) return 0;
+  const lvData=pet.lv>=10?pet.def.lv10:pet.lv>=5?pet.def.lv5:pet.def.lv1;
+  return lvData[key]||0;
+}
+
+async function tryPetHatch(){
+  const pet=G.pet;
+  if(pet.hatched) return;
+  if(Math.random()>.25) return; // 25%
+  // 孵化！ランダムでペット決定
+  pet.def=PET_DEFS[rand(0,PET_DEFS.length-1)];
+  pet.hatched=true;
+  pet.phoenixUsed=false;
+  // 溜まったEXPを反映
+  while(pet.exp>=pet.expNext){
+    pet.exp-=pet.expNext;
+    if(pet.lv<10){ pet.lv++; pet.expNext=Math.round(pet.expNext*1.6); }
+    else break;
+  }
+  SND.sfxPetHatch();
+  setMsg(`🥚✨ 卵が孵化した！${pet.def.name}が仲間になった！`);
+  updatePetDisplay();
+  await sleep(1800);
+}
+
+function givePetExp(amount){
+  const pet=G.pet;
+  const expMult = 1 + (G.equip.head?.petExpBonus||0);
+  if(!pet.hatched) {
+    // 孵化前は25%蓄積
+    pet.exp+=Math.floor(amount*.25);
+    return;
+  }
+  if(pet.lv>=10) return;
+  pet.exp+=Math.floor(amount*expMult);
+  while(pet.exp>=pet.expNext&&pet.lv<10){
+    pet.exp-=pet.expNext;
+    pet.lv++;
+    pet.expNext=Math.round(pet.expNext*1.6);
+    if(pet.lv===5||pet.lv===10){
+      setMsg(`🐾 ${pet.def.name}がLV${pet.lv}に進化した！✨`);
+      SND.sfxLevelUp();
+    } else {
+      setMsg(`🐾 ${pet.def.name}がLV${pet.lv}になった！`);
+    }
+  }
+  updatePetDisplay();
+}
+
+function triggerPetAction(){
+  const pet=G.pet;
+  if(!pet.hatched||!pet.def) return;
+  const lvData=pet.lv>=10?pet.def.lv10:pet.lv>=5?pet.def.lv5:pet.def.lv1;
+  if(lvData.passive) return;
+  // 発動確率ボーナス（魔獣使いの兜）
+  const chanceBonus = G.equip.head?.petChanceBonus||0;
+  const shouldTrigger = lvData.conditional
+    ? true  // fn内部で条件チェック
+    : Math.random() < Math.min(1.0, lvData.chance + chanceBonus);
+
+  if(shouldTrigger){
+    lvData.fn(G,pet);
+    // 使い魔の剣：発動時に追加ダメ
+    const bonusDmg = G.equip.weapon?.petBonusDmg||0;
+    if(bonusDmg>0){ G.eHp=Math.max(0,G.eHp-bonusDmg); showFloat('-'+bonusDmg+'🐾','#88ff44',true); }
+    // 絆の盾：発動時にHP回復
+    const bonusHeal = G.equip.shield?.petHealBonus||0;
+    if(bonusHeal>0){ healP(G,bonusHeal); showFloat('+'+bonusHeal+'🛡','#44ff88',false); }
+    // 魔力の笛：回復系・戦闘系を増幅（fnの中で発動済みなので追加分だけ）
+    if(G.equip.weapon?.petHealAmp && pet.def.type==='heal'){
+      healP(G, G.equip.weapon.petHealAmp);
+      showFloat('+'+G.equip.weapon.petHealAmp+'🎵','#44ffcc',false);
+    }
+    if(G.equip.weapon?.petAtkAmp && pet.def.type==='battle'){
+      G.eHp=Math.max(0,G.eHp-G.equip.weapon.petAtkAmp);
+      showFloat('-'+G.equip.weapon.petAtkAmp+'🎵','#88ff44',true);
+    }
+    petBounce();
+  }
+}
+
+function petBounce(){
+  const c=document.getElementById('petSprite');
+  if(!c) return;
+  c.classList.remove('petActivate');
+  void c.offsetWidth; // reflow
+  c.classList.add('petActivate');
+  setTimeout(()=>c.classList.remove('petActivate'),600);
+}
+
+// ─── STATUS PANEL ────────────────────────────────────────────────────────────
+function toggleStatusPanel(){
+  const panel=document.getElementById('statusPanel');
+  if(!panel.classList.contains('open')){
+    renderStatusPanel();
+    panel.classList.add('open');
+  } else {
+    panel.classList.remove('open');
+  }
+}
+
+function renderStatusPanel(){
+  const g=G;
+  const pet=g.pet;
+  const totalAtk=getAtk();
+  const totalDef=getEquipDef();
+  const dodgePct=Math.round(getTotalDodge()*100);
+  const critPct=Math.round(g.critRate*100);
+  const effMagCost=Math.max(1,g.magCost-getEquipMagCostBonus());
+  const magMultPct=Math.round((getEquipMagMult()-1)*100);
+  const stNames={poison:'🟢 毒',stun:'💫 スタン',burn:'🔥 炎上',regen:'💚 再生'};
+  const pStList=g.pSt.map(s=>stNames[s]||s).join(' ') || 'なし';
+  const eStList=g.eSt.map(s=>stNames[s]||s).join(' ') || 'なし';
+
+  document.getElementById('statusContent').innerHTML=`
+    <div class="statSection">
+      <div class="statSectionTitle">⚔️ 攻撃</div>
+      <div class="statRow"><span>ATK合計</span><span class="statVal statPos">${totalAtk}</span></div>
+      <div class="statRow"><span>　ベース</span><span class="statVal">${g.atkBase}</span></div>
+      <div class="statRow"><span>　LVボーナス</span><span class="statVal">+${Math.floor(g.lv*1.5)}</span></div>
+      <div class="statRow"><span>　装備ボーナス</span><span class="statVal">+${getEquipAtk()}</span></div>
+      ${g.atkBuff>0?`<div class="statRow"><span>　一時強化</span><span class="statVal statPos">+${g.atkBuff}</span></div>`:''}
+      <div class="statRow"><span>クリティカル率</span><span class="statVal statPos">${critPct}%</span></div>
+    </div>
+    <div class="statSection">
+      <div class="statSectionTitle">🛡 防御・回避</div>
+      <div class="statRow"><span>DEF合計</span><span class="statVal statPos">${totalDef}</span></div>
+      <div class="statRow"><span>回避率</span><span class="statVal statPos">${dodgePct}%</span></div>
+      <div class="statRow"><span>ガード軽減</span><span class="statVal">${Math.round(g.guardRate*100)}%</span></div>
+    </div>
+    <div class="statSection">
+      <div class="statSectionTitle">✨ 魔法</div>
+      <div class="statRow"><span>魔法コスト</span><span class="statVal">${effMagCost} MP</span></div>
+      <div class="statRow"><span>魔法ダメ倍率</span><span class="statVal statPos">+${magMultPct}%</span></div>
+    </div>
+    <div class="statSection">
+      <div class="statSectionTitle">🩺 状態異常</div>
+      <div class="statRow"><span>自分</span><span class="statVal ${g.pSt.length?'statNeg':'statPos'}">${pStList}</span></div>
+      <div class="statRow"><span>敵</span><span class="statVal ${g.eSt.length?'statPos':'statNeg'}">${eStList}</span></div>
+    </div>
+    <div class="statSection">
+      <div class="statSectionTitle">🐾 ペット</div>
+      <div class="statRow"><span>状態</span><span class="statVal">${pet.hatched?(pet.def.name+' LV'+pet.lv):'🥚 未孵化'}</span></div>
+      ${pet.hatched?`<div class="statRow"><span>EXP</span><span class="statVal">${pet.exp}/${pet.lv>=10?'MAX':pet.expNext}</span></div>`:''}
+    </div>
+    <div class="statSection">
+      <div class="statSectionTitle">📋 スキル</div>
+      <div class="statRow"><span>習得数</span><span class="statVal">${g.learned.length}個</span></div>
+      ${g.hasDrain?'<div class="statRow"><span>吸命</span><span class="statVal statPos">ON</span></div>':''}
+      ${g.hasCounter?'<div class="statRow"><span>カウンター</span><span class="statVal statPos">ON</span></div>':''}
+      ${g.hasRegen?'<div class="statRow"><span>再生</span><span class="statVal statPos">ON</span></div>':''}
+      ${g.hasDouble?'<div class="statRow"><span>連撃</span><span class="statVal statPos">ON</span></div>':''}
+      ${g.hasPoisonAtk?'<div class="statRow"><span>毒刃</span><span class="statVal statPos">ON</span></div>':''}
+    </div>
+  `;
+}
+
+// ─── START ───────────────────────────────────────────────────────────────────
+function startGame(){
+  initG();
+  document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('skillUpPanel').classList.remove('open');
+  document.getElementById('eqShopPanel').classList.remove('open');
+  document.getElementById('itemPanel').classList.remove('open');
+  G.itemOpen=false;
+  showScreen('home');
+  updateHome();
+  SND.startBGM();
+}
+
+function toggleMute(){
+  const m = SND.toggleMute();
+  document.getElementById('muteBtn').textContent = m ? '🔇 OFF' : '🔊 ON';
+  document.getElementById('muteBtn').style.color = m ? '#ff4455' : '#666';
+}
+
+document.querySelectorAll('.aBtn').forEach(b=>{
+  b.addEventListener('touchstart',e=>{e.preventDefault();b.click();},{passive:false});
+});
+
+// Show battle screen with title overlay on load
+showScreen('battle');
+document.getElementById('overlay').classList.remove('hidden');
+drawHero(document.getElementById('playerSprite'),'idle',{head:null,weapon:null,shield:null});
+</script>
+</body>
+</html>
